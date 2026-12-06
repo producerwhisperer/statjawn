@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stat Jawn · NFL stats, DFS research and game sims</title>
+<meta name="description" content="Stat Jawn: NFL stats, our own DFS projections and ownership, 20,000-run slate and game simulations, and a public track record. Launching soon.">
+<meta name="theme-color" content="#080c18">
+<meta property="og:title" content="Stat Jawn">
+<meta property="og:description" content="NFL stats, DFS research and game sims. Launching soon.">
+<meta property="og:image" content="https://statjawn.com/icon-512.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/archivo@5/wdth.css">
+<style>
+:root{--bg:#080c18;--panel:#0f1628;--line:#25304a;--ink:#e8ecf5;--ink2:#b6bfd2;--mute:#8590a6;--y:#ffd60a;--turf:#0f4d31}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo Variable",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--y)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header{display:flex;align-items:center;gap:10px;padding:22px 0}
+header b{font-size:21px;font-weight:800;letter-spacing:-.01em}header b span{color:var(--y)}
+.hero{position:relative;padding:64px 0 72px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.06) calc(10% - 1px) 10%),
+  linear-gradient(180deg,rgba(15,77,49,.35),rgba(15,77,49,0) 80%);pointer-events:none;z-index:-1}
+.line{position:absolute;top:0;bottom:0;left:88%;width:4px;background:var(--y);box-shadow:0 0 28px rgba(255,214,10,.45);z-index:-1;animation:slide 1.4s cubic-bezier(.2,.8,.2,1) both}
+@keyframes slide{from{left:20%;opacity:0}to{left:88%;opacity:1}}
+h1{font-size:clamp(44px,8vw,96px);line-height:.95;font-weight:900;font-stretch:78%;letter-spacing:-.02em;margin:0 0 20px;max-width:12ch}
+.lede{font-size:clamp(17px,2.1vw,21px);color:var(--ink2);max-width:52ch;margin:0 0 28px}
+.soon{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;border:1px solid var(--y);color:var(--y);font-weight:700;font-size:15px}
+.soon i{width:9px;height:9px;border-radius:50%;background:var(--y);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 0 64px}
+.stats div{background:var(--panel);padding:20px 22px}
+.stats b{display:block;font-size:34px;font-weight:900;font-stretch:80%;color:var(--y);line-height:1.1}
+.stats span{color:var(--ink2);font-size:14.5px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px 40px;margin-bottom:72px}
+.feat h2{font-size:21px;margin:0 0 6px;font-weight:800}
+.feat p{margin:0;color:var(--ink2)}
+footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--mute);font-size:13.5px}
+@media (max-width:700px){.line{animation:none;left:auto;right:0;width:3px}.feat{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.line,.soon i{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icon-192.png" width="34" height="34" alt=""><b>Stat <span>Jawn</span></b></header>
+  <section class="hero">
+    <div class="line" aria-hidden="true"></div>
+    <h1>Make sharper calls on Sunday.</h1>
+    <p class="lede">NFL stats, our own DFS projections and ownership, every slate and every game simulated 20,000 times, and a public record of how our numbers did. Built for FanDuel and DraftKings players who like to see the work.</p>
+    <span class="soon"><i aria-hidden="true"></i>Launching soon</span>
+  </section>
+  <div class="stats">
+    <div><b>20,000</b><span>simulations of every slate and every game</span></div>
+    <div><b>76%</b><span>of our top-12 picks at each position finished top 24 (Weeks 4–12 backtest)</span></div>
+    <div><b>2 sites</b><span>FanDuel and DraftKings, every Sunday main slate</span></div>
+  </div>
+  <div class="feat">
+    <div><h2>Our own projections</h2><p>Opportunity, recent form, the betting line and the matchup, with injuries handed to the teammates who pick up the work. Every week is graded in public.</p></div>
+    <div><h2>Leverage you can trust</h2><p>Who wins more often than the field plays him, with a confidence tag on every number so a thin read never passes for a strong one.</p></div>
+    <div><h2>Watch the game sims</h2><p>Every game played 20,000 times, snap by snap. Pick one and watch it unfold in Jawnball, our retro football game, with live win odds and a box score.</p></div>
+    <div><h2>Your lineups, checked</h2><p>Upload your entries and see each lineup's top-1% rate, likely duplicates, rule breaks and the single swaps that help most.</p></div>
+  </div>
+</div>
+<footer><div class="wrap">© 2026 Stat Jawn. A research tool, not a sportsbook. Not affiliated with the NFL, FanDuel or DraftKings. 21+ where required. Gambling problem? Call 1-800-GAMBLER.</div></footer>
+</body>
+</html>

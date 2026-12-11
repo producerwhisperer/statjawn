@@ -100,7 +100,10 @@ async function home(M){
   if(main[0]){spRows.push(row('#week',`NFL Week ${sw}`,`${esc(main[0].away)} @ ${esc(main[0].home)} has the top total`,main[0].total,'points'));
     cands.push({k:'sports',big:String(main[0].total),unit:'points',txt:`${esc(main[0].away)} at ${esc(main[0].home)} has the highest total on the NFL Week ${sw} board, ${esc(main[0].fav)} by ${main[0].fav_by}.`,src:'Week '+sw+' lines',href:'#week',go:'Open the NFL board',w:1})}
   spRows.push(row('#picks','Check my picks','Paste lineups, props or bets and get them checked','','',1));
-  sp.innerHTML=spRows.join('')+`<div id="hbNba"></div>`;
+  sp.innerHTML=spRows.join('')+`<div id="hbNba"></div><div id="hbLg"></div>`;
+  if(window.SJLeagues){const lg=$('#hbLg');if(C.WEB)SJLeagues.games().then(a=>{const el=$('#hbLg');if(!el)return;const g=a.filter(x=>x.n),n=g.reduce((t,x)=>t+x.n,0);
+    el.innerHTML=row('#sports','More leagues',g.length?g.map(x=>esc(x.name)+' '+x.n).join(' · '):'MLB, NHL, college and soccer',n||'',n?'games today':'')}).catch(()=>0);
+    else if(lg)lg.innerHTML=row('#sports','More leagues','MLB, NHL, college and soccer','','',1)}
   (C.loadNBA?C.loadNBA():Promise.reject()).then(()=>{const g=C.S.nba?.slate?.games||[];const el=$('#hbNba');if(el&&g.length)el.innerHTML=row('#nba','NBA tonight',g.slice(0,3).map(x=>esc(x.away+' @ '+x.home)).join(' · ')+(g.length>3?' and more':''),g.length,g.length===1?'game':'games')}).catch(()=>0);
   // music
   const mu=itunes('topsongs',100).then(s=>{const el=$('#hbMu');if(!el)return;

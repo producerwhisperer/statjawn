@@ -64,6 +64,10 @@ async function scores(k,lg,el,quiet){
   el.innerHTML=`<div class="lg-dn"><button data-d="-1" aria-label="Previous day">‹</button><b>${esc(ymdLabel(d))}</b><button data-d="1" aria-label="Next day">›</button>${d!==etYMD()?'<button data-d="0">Today</button>':''}<span>${ev.length?`${ev.length} game${ev.length===1?'':'s'}${live?` · <em class="lg-live">${live} live</em>`:''}`:''}</span></div>
     ${ev.length?`<div class="lg-games">${ev.map(game).join('')}</div>`:`<p class="hb-none">No ${esc(lg.full)} games on this date.${lg.off&&d===etYMD()?' '+esc(lg.off):''}</p>${lg.off&&d===etYMD()?`<p class="lg-jump"><a href="#lg-${k}-standings">2026 standings</a><a href="#lg-${k}-leaders">2026 leaders</a><a href="#lg-${k}-news">Offseason news</a></p>`:''}`}`;
   el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const n=+b.dataset.d;st.date[k]=n?ymdShift(d,n):etYMD();scores(k,lg,el)});
+  if(!ev.length&&!lg.off)J(`${B}${lg.p}/scoreboard${lg.sbq?'?'+lg.sbq:''}`,6e5).then(x=>{const nx=(x.events||[]).map(e=>e.date).filter(t=>Date.parse(t)>Date.now()).sort()[0];
+    if(!nx||!el.isConnected)return;const y=new Date(nx).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');if(y===d)return;
+    const p=document.createElement('p');p.className='lg-jump';p.innerHTML=`<a href="#" data-j="${y}">Next games: ${esc(ymdLabel(y))}</a>`;el.appendChild(p);
+    p.querySelector('a').onclick=e=>{e.preventDefault();st.date[k]=y;scores(k,lg,el)}}).catch(()=>0);
   if(live){st.poll=setTimeout(()=>{if(el.isConnected&&!document.hidden)scores(k,lg,el,1).catch(()=>0)},3e4)}
 }
 const stRank=e=>({in:0,pre:1,post:2}[e.status?.type?.state]??3);
@@ -114,14 +118,15 @@ async function leaders(k,lg,el){
   if(!el.isConnected)return;const cats=j.leaders?.categories||[];
   const pick=lg.lead.map(n=>cats.find(c=>c.name===n)).filter(Boolean);const show=pick.length?pick:cats.slice(0,8);
   el.innerHTML=`<p class="hb-k">${esc(j.requestedSeason?.displayName||'')} ${esc(j.requestedSeason?.type?.name||j.leaders?.name||'')}</p><div class="lg-lds">${show.map(c=>`<section class="hb-mod"><div class="hb-mh"><h2>${esc(c.displayName)}</h2><span>${esc(c.abbreviation||'')}</span></div><ol class="lg-ld">${(c.leaders||[]).slice(0,10).map((x,i)=>{const a=x.athlete||{},tm=x.team?.abbreviation||'';
-    return `<li><span class="hb-cr">${i+1}</span>${a.headshot?.href?`<img src="${esc(a.headshot.href)}" alt="" width="34" height="34" loading="lazy">`:'<i></i>'}<span class="hb-ct"><b>${ext(a.links?.[0]?.href,esc(a.displayName))}</b><span>${esc(tm)}${a.position?.abbreviation?' · '+esc(a.position.abbreviation):''}</span></span><b class="lg-v">${esc(x.displayValue)}</b></li>`}).join('')}</ol></section>`).join('')}</div>
+    return `<li><span class="hb-cr">${i+1}</span>${a.headshot?.href?`<img src="${esc(a.headshot.href)}" alt="" width="34" height="34" loading="lazy">`:'<i></i>'}<span class="hb-ct"><b>${ext(a.links?.[0]?.href,esc(a.displayName))}</b><span>${esc(tm)}${a.position?.abbreviation?' · '+esc(a.position.abbreviation):''}</span></span><b class="lg-v">${esc(lv(x))}</b></li>`}).join('')}</ol></section>`).join('')}</div>
    ${lg.off?`<p class="hb-note">${esc(lg.off)}</p>`:''}`;
 }
 
+const lv=x=>{const d=String(x.displayValue??'');if(d.length<=8)return d;const v=+x.value;return isNaN(v)?d:Number.isInteger(v)?String(v):v<1?v.toFixed(3).replace(/^0/,''):v.toFixed(2)};
 /* ---------- injuries ---------- */
 async function injuries(k,lg,el){
   const j=await J(`${B}${lg.p}/injuries`,3e5);if(!el.isConnected)return;
-  const teams=(j.injuries||[]).map(t=>({name:t.displayName,list:(t.injuries||[]).map(i=>({n:i.athlete?.displayName||'',pos:i.athlete?.position?.abbreviation||'',st:i.status||i.type?.description||'',d:i.date,c:i.shortComment||'',u:i.athlete?.links?.[0]?.href,ret:i.details?.returnDate,what:[i.details?.side!=='Not Specified'?i.details?.side:'',i.details?.type,i.details?.detail].filter(x=>x&&x!=='Not Specified').join(' ')}))})).filter(t=>t.list.length).sort((a,b)=>a.name.localeCompare(b.name));
+  const teams=(j.injuries||[]).map(t=>({name:t.displayName,list:(t.injuries||[]).map(i=>({n:i.athlete?.displayName||'',pos:i.athlete?.position?.abbreviation||'',st:i.status||i.type?.description||'',d:i.date,c:i.shortComment||'',u:i.athlete?.links?.[0]?.href,ret:i.details?.returnDate,what:[i.details?.side!=='Not Specified'?i.details?.side:'',i.details?.type,i.details?.detail].filter(x=>x&&x!=='Not Specified').join(' ')}))})).map(t=>({...t,list:t.list.filter(i=>!/^active$/i.test(i.st))})).filter(t=>t.list.length).sort((a,b)=>a.name.localeCompare(b.name));
   const sts=[...new Set(teams.flatMap(t=>t.list.map(i=>i.st)))].filter(Boolean);
   const total=teams.reduce((s,t)=>s+t.list.length,0);
   const recent=teams.flatMap(t=>t.list.map(i=>({...i,team:t.name}))).filter(i=>Date.now()-Date.parse(i.d)<2*864e5).sort((a,b)=>Date.parse(b.d)-Date.parse(a.d));

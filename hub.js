@@ -211,7 +211,7 @@ function card(e){const rows=e.rows.slice(0,e.multi?4:2);
     ${rows.map(r=>`<div class="hb-or"><span class="hb-ol">${esc(r.label)}</span><span class="hb-ob"><i style="width:${Math.max(1,r.p*100).toFixed(1)}%"></i></span><b>${pc(r.p)}</b>${r.d!=null&&Math.abs(r.d)>=.01?`<span class="hb-mv ${r.d>0?'up':'dn'}">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d*100))}</span>`:'<span class="hb-mv"></span>'}${callBtn(e,r)}</div>`).join('')}
     ${e.rows.length>rows.length?`<p class="hb-sub2">${ext(pmURL(e),`${e.rows.length-rows.length} more outcomes`)}</p>`:''}</article>`}
 function callBtn(e,r){const on=calls().some(c=>c.mid===r.mid&&c.i===r.i);
-  const d={mid:r.mid,i:r.i,label:e.multi?r.label:(r.label+': '+e.title),title:e.title,slug:e.slug,p0:r.p};
+  const d={mid:r.mid,i:r.i,label:e.multi?(e.title+': '+r.label):(r.label+': '+e.title),title:e.title,slug:e.slug,p0:r.p};
   return `<button class="hb-cb${on?' on':''}" data-call='${esc(JSON.stringify(d))}' aria-pressed="${on}">${on?'Called':'Call it'}</button>`}
 function toggleCall(d,M){let c=calls();const k=c.findIndex(x=>x.mid===d.mid&&x.i===d.i);
   if(k>=0)c.splice(k,1);else c.unshift({...d,t:Date.now()});LS.set('calls',c.slice(0,60));

@@ -138,7 +138,7 @@ button,input,select{font:inherit;color:inherit}
   <aside class="side" id="side"><input id="sq" type="search" placeholder="Search for any stat" aria-label="Search stats"><div id="sidelist"></div></aside>
   <main id="main"><p style="color:var(--mute);padding:40px 0">Pulling the 2026 stat pack…</p></main>
 </div>
-<footer class="foot"><div class="fi"><div><b>Stat Jawn</b> · Stats on everything. The numbers don't care who you root for.<br><i>jawn</i> (n.): anything at all. <i>stat</i> (n.): proof.<br>Sports stats, simulations and pick checks, plus live numbers on music, culture and prediction markets.<br>NFL play-by-play and charting from nflverse; NBA box scores from ESPN via sportsdataverse; forecasts from the National Weather Service and Open-Meteo; charts from the iTunes Store; pageviews from Wikipedia; TV listings from TVmaze; market odds from Polymarket. Not affiliated with any league, team, chart, network, FanDuel, DraftKings or Polymarket. Plans and pricing shown are the launch design.<br><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a></div>
+<footer class="foot"><div class="fi"><div><b>Stat Jawn</b> · Stats on everything. The numbers don't care who you root for.<br><i>jawn</i> (n.): anything at all. <i>stat</i> (n.): proof.<br>Sports stats, simulations and pick checks, plus live numbers on music, culture and prediction markets.<br>NFL play-by-play and charting from nflverse; NBA box scores from ESPN via sportsdataverse; forecasts from the National Weather Service and Open-Meteo; charts from the iTunes Store; pageviews from Wikipedia; TV listings from TVmaze; market odds from Polymarket. Not affiliated with any league, team, chart, network, FanDuel, DraftKings or Polymarket.<span class="nomem"> Plans and pricing shown are the launch design.</span><br><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a></div>
 <div class="rg">Stat Jawn is a research tool, not a sportsbook, and nothing here is a guarantee. 21+ (18+ where permitted). If you or someone you know has a gambling problem, call 1-800-GAMBLER.</div></div></footer>
 
 <style>
@@ -1036,7 +1036,7 @@ html[data-sport=both] .rail .rs[data-sport=nba]{border-top:1px solid var(--line)
 @keyframes lvp{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.lv-dot{animation:none}}
 .tick a .sc.lv-w{color:var(--ink);font-weight:800}.tick a .sc.lv-l{color:var(--mute)}
 .lv-stamp{font-size:12px;color:var(--mute)}
-.web a[href="#pricing"],.web [data-n=pricing]{display:none!important}
+.web a[href="#pricing"],.web [data-n=pricing],.web .nomem,.web [data-plan]{display:none!important}
 </style>
 <script>
 {
@@ -2166,7 +2166,7 @@ const FAQ=[['Which sports do you cover?','The NFL and NBA get the full treatment
  ['Do you build lineups for me?','No. You get the research, the simulation numbers and a build plan with exposure targets; you make the calls and build the lineups.'],
  ['How are the calls graded?','For the NFL, every verdict, leverage play, stack, TD-luck pick and bet is frozen before kickoff and graded against the box score on Tuesday. Hits and misses both stay on the record.'],
  ['Can I switch or cancel?','Yes. Plans are month to month or yearly, and you can change or cancel from your account at any time.']];
-function faqBlock(){return `<div class="faq">${FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`}
+function faqBlock(){return `<div class="faq">${FAQ.filter(([q])=>!WEB||!/cancel|plan|price|member/i.test(q)).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`}
 function bindBill(re){document.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>{S.ui.bill=b.dataset.bill;re()})}
 /* ---- Jawnball (members' game) ---- */
 const CITY={ARI:['Arizona','ARI'],ATL:['Atlanta','ATL'],BAL:['Baltimore','BAL'],BUF:['Buffalo','BUF'],CAR:['Carolina','CAR'],CHI:['Chicago','CHI'],CIN:['Cincinnati','CIN'],CLE:['Cleveland','CLE'],DAL:['Dallas','DAL'],DEN:['Denver','DEN'],DET:['Detroit','DET'],GB:['Green Bay','GB'],HOU:['Houston','HOU'],IND:['Indianapolis','IND'],JAX:['Jacksonville','JAX'],KC:['Kansas City','KC'],LA:['Los Angeles 1','LA1'],LAC:['Los Angeles 2','LA2'],LV:['Las Vegas','LV'],MIA:['Miami','MIA'],MIN:['Minnesota','MIN'],NE:['New England','NE'],NO:['New Orleans','NO'],NYG:['New York 1','NY1'],NYJ:['New York 2','NY2'],PHI:['Philadelphia','PHI'],PIT:['Pittsburgh','PIT'],SEA:['Seattle','SEA'],SF:['San Francisco','SF'],TB:['Tampa Bay','TB'],TEN:['Tennessee','TEN'],WAS:['Washington','WAS']};
@@ -2261,19 +2261,19 @@ function legalPage(k){shell(true);const upd='December 6, 2026';
 <h2>What Stat Jawn is</h2><p>Stat Jawn is a research tool. It shows NFL and NBA statistics, our own projections, simulations, pick checks and graded calls. It is not a sportsbook, it does not take bets or contest entries, and it is not affiliated with the NFL, the NBA, any team, FanDuel or DraftKings. City names in Jawnball are used for fun; no team names, logos or marks are used.</p>
 <h2>No guarantees</h2><p>Projections, simulations, leverage numbers and bet research are estimates built from past data and betting markets. They are often wrong. Nothing on the site is financial, betting or legal advice, and you are responsible for your own lineups, entries and wagers. We publish our track record so you can judge the numbers yourself.</p>
 <h2>Age and location</h2><p>You must be at least 18 to use the site, and at least 21 (or older, where your state requires it) to use the betting research. Daily fantasy and sports betting are not legal everywhere; follow the rules where you live. If gambling is a problem for you or someone you know, call 1-800-GAMBLER.</p>
-<h2>Plans, billing and cancelling</h2><p>Walk-on is free. Starter and All-Star are paid by the month or the year and renew automatically until you cancel. You can cancel any time from your account; you keep access until the end of the period you paid for. If something we promised doesn't work, contact us and we'll make it right, including a refund where it's fair.</p>
-<h2>Fair use</h2><p>Your account is for you. Don't resell or republish the paid content, share your login, or scrape the site. Exports (CSV and Excel) are for your own use. We may suspend accounts that break these rules.</p>
+${WEB?'<h2>Free to use</h2><p>Stat Jawn is free right now. There are no accounts, memberships or payments.</p>':`<h2>Plans, billing and cancelling</h2><p>Walk-on is free. Starter and All-Star are paid by the month or the year and renew automatically until you cancel. You can cancel any time from your account; you keep access until the end of the period you paid for. If something we promised doesn't work, contact us and we'll make it right, including a refund where it's fair.</p>`}
+<h2>Fair use</h2><p>${WEB?'Don\'t resell or republish the content or scrape the site.':'Your account is for you. Don\'t resell or republish the paid content, share your login, or scrape the site.'} Exports (CSV and Excel) are for your own use. We may suspend accounts that break these rules.</p>
 <h2>Data sources</h2><p>Play-by-play, charting and schedules come from nflverse (open data). Betting lines and injury news come from public sources and are updated on a schedule, so they can lag the market.</p>
-<h2>Changes</h2><p>We may update the site and these terms. If a change matters for paying members, we'll say so on the site before it takes effect.</p>`],
+<h2>Changes</h2><p>We may update the site and these terms.${WEB?' If memberships are ever added, we\'ll say so on the site first.':' If a change matters for paying members, we\'ll say so on the site before it takes effect.'}</p>`],
  privacy:['Privacy',`
 <p>Short version: we keep as little about you as we can, and we never sell it.</p>
 <h2>What stays on your device</h2><p>Your watchlist, settings (season, site, theme, Jawnball colors and difficulty) and which news you've already seen are saved in your browser only. Clearing your browser data removes them.</p>
-<h2>What we keep when you have an account</h2><p>Your email, your plan and your billing status. Payments are handled by our payment processor; we never see or store your full card number.</p>
+${WEB?'<h2>No accounts</h2><p>There are no accounts or payments, so we don\'t collect your email or any billing details.</p>':'<h2>What we keep when you have an account</h2><p>Your email, your plan and your billing status. Payments are handled by our payment processor; we never see or store your full card number.</p>'}
 <h2>Files you upload</h2><p>Salary and entry files you upload are used to build that week's projections, simulations and lineup check, and aren't shared with anyone.</p>
 <h2>What we don't do</h2><p>We don't sell or rent your information, and we don't run third-party advertising trackers. The site loads fonts and a spreadsheet library from public code CDNs, which see a normal web request.</p>
-<h2>Your choices</h2><p>You can ask us to export or delete your account data at any time, and cancel your plan from your account.</p>`]}[k];
+${WEB?'':'<h2>Your choices</h2><p>You can ask us to export or delete your account data at any time, and cancel your plan from your account.</p>'}`]}[k];
  $('#main').innerHTML=`<div class="lp legal" style="padding-top:30px;max-width:72ch"><h1 class="big" style="font-size:clamp(34px,4.5vw,52px)">${T[0]}</h1><p class="sub2" style="margin-top:6px">Last updated ${upd}</p><div class="prose">${T[1]}</div>
-  <p class="sub2" style="margin-top:28px"><a href="#${k==='terms'?'privacy':'terms'}">${k==='terms'?'Privacy':'Terms of use'}</a> · <a href="#pricing">Plans and pricing</a></p></div>`}
+  <p class="sub2" style="margin-top:28px"><a href="#${k==='terms'?'privacy':'terms'}">${k==='terms'?'Privacy':'Terms of use'}</a>${WEB?'':' · <a href="#pricing">Plans and pricing</a>'}</p></div>`}
 function pricingPage(){shell(true);$('#main').innerHTML=`<div class="lp" style="padding-top:36px"><h1 class="big" style="font-size:clamp(40px,5.5vw,72px)">Pick your depth chart.</h1>
   <p class="sub2">Start free with every NFL and NBA stat. Add pick checks in both sports, the weekly NFL hub and research boards with Starter, or the simulations, stacks, bets and graded record with All-Star.</p>${pricingBlock()}
   <h2 class="sec" style="margin-top:70px">Questions</h2>${faqBlock()}</div>`;bindBill(pricingPage)}
@@ -2334,7 +2334,7 @@ async function home(){
    <h3 class="schh">NBA · every day</h3><div class="week w3"><div class="st"><div class="dot">1</div><h3>Morning</h3><p>Box scores rebuilt through last night. Team pace and ratings, defense vs position and every player's averages update.</p></div>
     <div class="st"><div class="dot">2</div><h3>Before tip</h3><p>Tonight's slate goes up with projected scores, lines, minutes, FanDuel and DraftKings points, and every game simmed 20,000 times. Check props, lines and lineups against it.</p></div>
     <div class="st"><div class="dot">3</div><h3>After the final</h3><p>Last night's games join each player's game log, so the next prop check runs on the newest form.</p></div></div></div>
-   <h2 class="sec" id="plans">Plans</h2><p class="secsub">Start with every NFL and NBA stat for free. Upgrade when you want pick checks, the NFL weekly hub, the sims and the record.</p>${pricingBlock()}
+   ${WEB?'':`<h2 class="sec" id="plans">Plans</h2><p class="secsub">Start with every NFL and NBA stat for free. Upgrade when you want pick checks, the NFL weekly hub, the sims and the record.</p>${pricingBlock()}`}
    <h2 class="sec" style="margin-top:80px">Questions</h2>${faqBlock()}</div>`;
   bindBill(home);window.SJLeagues&&SJLeagues.strip($('#hLg'),{WEB});
   const fillNBA=()=>{const b=$('#hNBA'),m=$('#hNBAmod');if(!S.nba||!window.SJNBA)return;SJNBA.bind({S,esc,store,normName});if(b)b.innerHTML=SJNBA.board();
@@ -2364,7 +2364,7 @@ async function nbaPage(h){shell(true);const M=$('#main');
   if((location.hash||'#home').slice(1)!==h)return;await SJNBA.page(M,h,{S,esc,store,normName});renderRail()}
 function loadNBA(){return S._nbaL||(S._nbaL=Promise.all([window.SJNBA?0:loadJS('nba.js?v=6'),S.nba?0:fetch('nba.json').then(r=>r.json()).then(j=>S.nba=j)]).catch(e=>{S._nbaL=null;throw e}))}
 async function route(){
-  const h=(location.hash||'#home').slice(1);setSport(h);
+  const h=(location.hash||'#home').slice(1);if(WEB&&(h==='pricing'||h==='plans')){location.replace('#home');return}setSport(h);
   if(window.SJLeagues&&SJLeagues.isLg(h)){if(window.SJGame)SJGame.stop();shell(true);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));await SJLeagues.page(h,{WEB});window.scrollTo(0,0);return}
   if(window.SJHub&&SJHub.isHub(h)){if(window.SJGame)SJGame.stop();shell(true);await SJHub.page(h,{S,WEB,loadNBA});window.scrollTo(0,0);return}
   if(h==='nba'||h.startsWith('nba-')){if(window.SJGame)SJGame.stop();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(a.dataset.n==='nba-picks'&&h.startsWith('nba-picks'))));await nbaPage(h);window.scrollTo(0,0);return}
@@ -2710,6 +2710,7 @@ $('#thm').addEventListener('click',()=>{const r=document.documentElement;const c
 })();
 }
 </script>
+<script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
 <script src="hub.js?v=3"></script>
 <script src="leagues.js?v=1"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=1';t.defer=true;document.head.appendChild(t)}</script>

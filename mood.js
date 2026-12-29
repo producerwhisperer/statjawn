@@ -29,6 +29,6 @@ async function render(M,lg,C){const {S,esc,normName:nn,loadNBA}=C;if(!document.g
    <p class="note">${nba?'':'Week '+esc(D.week)+'. '}Updated ${esc(D.built)}. ${D.players.length} players.</p>${body||'<div class="card empty">No reads for the next games yet. They go up as the news comes in.</div>'}
    ${rest.length?`<section class="md-g nofold"><h2><span>Not playing today</span></h2>${rest.sort(byMood).map(p=>person(p,esc,false,injOf(p))).join('')}</section>`:''}
    ${quiet.length&&body?`<p class="md-x">Nothing yet for ${quiet.map(g=>esc(g.a)+' at '+esc(g.h)).join(', ')}.</p>`:''}
-   <p class="note">Mood covers what players say about football and basketball: role, confidence, team. It’s our read of public words, not a fact about how anyone feels, and it says nothing about health or private life. Hurt or doubtful players show their status instead. It never changes a projection, and research on mood and performance is mixed, so use it to break a tie.</p>`}
+   <p class="note">Mood covers what players say about football and basketball: role, confidence, team. It’s our read of public words, not a fact about how anyone feels, and we leave private life out of it. Hurt or doubtful players show their status instead. It never changes a projection, and research on mood and performance is mixed, so use it to break a tie.</p>`}
 window.SJMood={render};
 })();

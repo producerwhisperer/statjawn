@@ -1148,6 +1148,7 @@ html .hx .hx-tick .tc::before{display:none}.rc b{flex:none}.tv{align-self:start}
 @media(max-width:760px){.px-bar .hx-tabs{width:calc(100% + 12px);max-width:calc(100% + 12px);box-sizing:border-box;min-width:0}.px-nav{max-width:calc(100% + 12px)}.ch-r small{white-space:normal}.ch-r{max-width:74px}.px,.hx{overflow-x:clip}}
 .pm{min-height:410px}
 .gt>span:not(.gt-f){box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mute) 38%,transparent)}
+.lvn{margin:0;padding:12px 30px;background:color-mix(in srgb,var(--warn) 20%,var(--panel));color:var(--ink);font-size:15px;line-height:1.4}.lvc{margin:12px 0 0!important;font-size:13px!important;color:var(--mute);line-height:1.45}#main>.lvn{border-radius:12px;margin:14px 0;padding:12px 18px}
 </style>
 <script>
 {
@@ -2476,13 +2477,13 @@ async function nbaPage(h){shell(true);const M=$('#main');
   if(!S.nba||!window.SJNBA)M.innerHTML='<p style="color:var(--mute);padding-top:20px">Pulling tonight’s NBA numbers…</p>';
   window.SJNBAload=loadJS;try{await loadNBA()}catch(e){M.innerHTML='<p>The NBA numbers didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
   if((location.hash||'#home').slice(1)!==h)return;await SJNBA.page(M,h,{S,esc,store,normName});renderRail()}
-function loadNBA(){return S._nbaL||(S._nbaL=Promise.all([window.SJNBA?0:loadJS('nba.js?v=7'),S.nba?0:fetch('nba.json').then(r=>r.json()).then(j=>S.nba=j)]).catch(e=>{S._nbaL=null;throw e}))}
+function loadNBA(){return S._nbaL||(S._nbaL=Promise.all([window.SJNBA?0:loadJS('nba.js?v=7'),S.nba?0:fetch('nba.json').then(r=>r.json()).then(j=>S.nba=j)]).then(()=>{if(WEB&&window.SJLeagues?.guardNBA)SJLeagues.guardNBA(S)}).catch(e=>{S._nbaL=null;throw e}))}
 async function route(){
   const h=(location.hash||'#home').slice(1);if((WEB||FREE)&&(h==='pricing'||h==='plans')){location.replace('#home');return}setSport(h);
   if(window.SJLeagues&&SJLeagues.isLg(h)){if(window.SJGame)SJGame.stop();shell(true);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));await SJLeagues.page(h,{WEB});window.scrollTo(0,0);return}
-  if(window.SJHub&&SJHub.isHub(h)){if(window.SJGame)SJGame.stop();shell(true);await SJHub.page(h,{S,WEB,loadNBA,loadSeason});window.scrollTo(0,0);return}
+  if(window.SJHub&&SJHub.isHub(h)){if(window.SJGame)SJGame.stop();shell(true);await SJHub.page(h,{S,WEB,loadNBA,loadSeason,alerts:(sp,id)=>S.al?.[sp+id]||[]});window.scrollTo(0,0);return}
   if(h==='mood'||h==='nba-mood'||h==='bonuses'){if(window.SJGame)SJGame.stop();shell(true);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));const M=$('#main');M.innerHTML='<p style="color:var(--mute);padding-top:20px">Reading the room…</p>';try{if(!window.SJMood)await loadJS('mood.js?v=6')}catch(e){M.innerHTML='<p>The mood page didn’t load. Reload the page.</p>';return}window.SJNBAload=loadJS;await SJMood.render(M,h==='mood'?'nfl':h==='bonuses'?'bonus':'nba',{S,esc,normName,loadNBA});renderRail();window.scrollTo(0,0);return}
-  if(h==='nba'||h.startsWith('nba-')){if(window.SJGame)SJGame.stop();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(a.dataset.n==='nba-picks'&&h.startsWith('nba-picks'))));await nbaPage(h);window.scrollTo(0,0);return}
+  if(h==='nba'||h.startsWith('nba-')){if(window.SJGame)SJGame.stop();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(a.dataset.n==='nba-picks'&&h.startsWith('nba-picks'))));await nbaPage(h);if(window.SJLeagues?.note)SJLeagues.note(S,h,$('#main'));window.scrollTo(0,0);return}
   if(h!=='game'&&h!=='gamesims'&&window.SJGame)SJGame.stop();
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',
     (a.dataset.n==='stats'&&(h.startsWith('stat-')&&!h.startsWith('stat-fpa')||h==='all-stats'))||(a.dataset.n==='fantasy'&&h.startsWith('stat-fpa'))||a.getAttribute('href')==='#'+h||(a.dataset.n==='teams'&&h.startsWith('team-'))||(a.dataset.n==='week'&&h.startsWith('week'))||(a.dataset.n==='research'&&h.startsWith('research'))||(a.dataset.n==='picks'&&h.startsWith('picks'))));
@@ -2493,6 +2494,7 @@ async function route(){
   else if(h.startsWith('team-'))teamPage(h.slice(5));
   else if(h==='all-stats')allStats();else if(h==='matchups')await matchupsPage();else if(h==='targets')targetsPage();else if(h==='research'||h.startsWith('research-'))await researchPage(h.slice(9));
   else if(h==='terms'||h==='privacy')legalPage(h);else if(h==='game')await gamePage();else if(h==='gamesims')await gameSimsPage();else if(h==='weather')await weatherPage();else if(h==='picks'||h.startsWith('picks-'))await picksPage(h.slice(6));else if(h==='trends')trendsPage();else if(h==='teams')teamsPage();else if(h==='pricing')pricingPage();else if(h==='overview')overview();else home();
+  if(window.SJLeagues?.note)SJLeagues.note(S,h,$('#main'));
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
@@ -2839,6 +2841,7 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
     S.meta=m;S.games=g;if(!m.seasons[S.season])S.season=2026;
     await pre;await loadSeason(S.season);
     if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));   /* league and hub pages load after this script */
+    if(WEB&&window.SJLeagues?.guard){let on=0;const g=SJLeagues.guard(S).then(()=>{if(on&&window.scrollY<80&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))route()}).catch(()=>0);await Promise.race([g,new Promise(r=>setTimeout(r,1800))]);on=1}
     route();renderRail();renderAcct();
   }catch(e){$('#main').innerHTML='<div class="card empty">Could not load the stat pack. Try reloading.</div>';console.error(e)}
 })();
@@ -2846,8 +2849,8 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 </script>
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
 <script src="pics.js?v=4"></script>
-<script src="hub.js?v=12"></script>
-<script src="leagues.js?v=7"></script>
+<script src="hub.js?v=13"></script>
+<script src="leagues.js?v=8"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=1';t.defer=true;document.head.appendChild(t)}</script>
 <noscript><p>Stat Jawn has free NFL and NBA stats, game simulations, betting trends and pick checks, plus live scores, music charts, culture and prediction market odds. Turn on JavaScript to use it.</p></noscript>
 <script>{const D=document.title,M=document.getElementById('main');let t;const set=()=>{const r=(location.hash||'#home').slice(1).split('?')[0],x=M&&M.querySelector('h1')?.textContent.replace(/[\u2606\u2605]/g,'').replace(/\s+/g,' ').trim();const n=r==='home'||r==='sports'||!x?D:x.slice(0,60)+' | Stat Jawn';if(document.title!==n)document.title=n};if(M)new MutationObserver(()=>{clearTimeout(t);t=setTimeout(set,150)}).observe(M,{childList:true,subtree:true})}</script>

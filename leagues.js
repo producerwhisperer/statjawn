@@ -240,6 +240,7 @@ L.strip=async(el,ctx)=>{if(!el)return;C=ctx||C;
 };
 L.games=async()=>{const r=await Promise.allSettled(STRIP.filter(k=>!LG[k].ev).map(k=>J(`${B}${LG[k].p}/scoreboard?dates=${etYMD()}${LG[k].sbq?'&'+LG[k].sbq:''}`,12e4).then(j=>({k,n:(j.events||[]).length,live:(j.events||[]).filter(x=>x.status?.type?.state==='in').length}))));
   return r.filter(x=>x.status==='fulfilled').map(x=>({...x.value,name:LG[x.value.k].full}))};
+L.heads=async()=>{const r=await Promise.allSettled(['nfl','nba','nhl','cfb'].map(k=>J(`${B}${LG[k].p}/news?limit=6`,3e5).then(j=>(j.articles||[]).filter(a=>a.headline&&/^https:/.test(a.links?.web?.href||'')&&a.type!=='Media').slice(0,k==='nfl'||k==='nba'?3:1).map(a=>({k:LG[k].n,t:a.headline,u:a.links.web.href,d:Date.parse(a.published),w:ago(a.published)})))));const s=new Set();return r.flatMap(x=>x.status==='fulfilled'?x.value:[]).filter(x=>!s.has(x.u)&&s.add(x.u)).sort((a,b)=>b.d-a.d)};
 L.LG=LG;
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&/^#lg-/.test(location.hash)&&!location.hash.slice(4).includes('-')){const k=location.hash.slice(4);if(LG[k]&&$('#lgBody'))scores(k,LG[k],$('#lgBody'),1).catch(()=>0)}});

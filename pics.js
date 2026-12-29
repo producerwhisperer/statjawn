@@ -17,8 +17,8 @@ const byId=(sp,id,t,size)=>{const x=D&&D[sp]&&D[sp][id];return jersey(sp,t,Array
 const chip=(t,size)=>{const a=hex(t?.color);if(!a)return '';const b=hex(t.alternateColor)||a;return size>40?`<span class="tchp" style="width:${size}px;height:${size}px;background:${a};color:${lum(a)>.36?'#14191a':'#fff'};box-shadow:inset 0 -5px 0 ${b}">${esc(String(t.abbreviation||'').slice(0,4))}</span>`:`<span class="tdot" style="width:${size}px;height:${size}px;background:linear-gradient(135deg,${a} 58%,${b} 58%)"></span>`};
 const initials=n=>`<span class="ini">${esc(String(n||'').split(/\s+/).filter(Boolean).map(w=>w[0]).filter((c,i,a)=>i===0||i===a.length-1).join(''))}</span>`;
 /* Commons photo: Wikidata item with this ESPN ID, its picture, then the licence and photographer. Free licences only. */
-const LS='sj_pics2',get=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}},put=(k,v)=>{try{const m=get();m[k]={v,t:Date.now()};const ks=Object.keys(m);if(ks.length>300)ks.sort((a,b)=>m[a].t-m[b].t).slice(0,100).forEach(x=>delete m[x]);localStorage.setItem(LS,JSON.stringify(m))}catch(e){}};
-const J=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}),txt=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
+const LS='sj_pics3',get=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return {}}},put=(k,v)=>{try{const m=get();m[k]={v,t:Date.now()};const ks=Object.keys(m);if(ks.length>300)ks.sort((a,b)=>m[a].t-m[b].t).slice(0,100).forEach(x=>delete m[x]);localStorage.setItem(LS,JSON.stringify(m))}catch(e){}};
+const J1=u=>fetch(u).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}),J=u=>J1(u).catch(()=>new Promise(r=>setTimeout(r,1500)).then(()=>J1(u))),txt=h=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();
 const FREE=/^(cc0|cc[- ]by([- ]sa)?([- ]\d(\.\d)?)?([- ][a-z]{2})?$|public domain|pd\b)/i;
 async function find(sp,espn){const key=sp+espn,c=get()[key];if(c&&Date.now()-c.t<(c.v?14:3)*864e5)return c.v;
   const W='https://www.wikidata.org/w/api.php?format=json&origin=*&action=',s=await J(W+'query&list=search&srlimit=2&srsearch='+encodeURIComponent('haswbstatement:'+(sp==='nba'?'P3685':'P3686')+'='+espn)),q=s.query?.search||[];if(q.length!==1){put(key,null);return null}
@@ -31,7 +31,7 @@ async function wiki(slugs){const key='w:'+slugs.join('|'),c=get()[key];if(c&&Dat
   const q=(await J('https://en.wikipedia.org/w/api.php?format=json&origin=*&action=query&redirects=1&prop=pageimages&piprop=name&pilicense=free&pilimit=20&titles='+encodeURIComponent(slugs.join('|').replace(/_/g,' ')))).query||{},back={};(q.normalized||[]).concat(q.redirects||[]).forEach(x=>back[x.to]=back[x.from]||x.from);
   const f={};Object.values(q.pages||{}).forEach(x=>{if(x.pageimage)f[x.pageimage.replace(/_/g,' ')]=(f[x.pageimage.replace(/_/g,' ')]||[]).concat((back[x.title]||x.title).replace(/ /g,'_'))});const out={},T=Object.keys(f);
   if(T.length){const i=(await J('https://commons.wikimedia.org/w/api.php?format=json&origin=*&action=query&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=500&titles='+encodeURIComponent(T.map(x=>'File:'+x).join('|')))).query||{};Object.values(i.pages||{}).forEach(x=>{const v=credit(x.imageinfo?.[0]);if(v)(f[String(x.title).replace(/^File:/,'')]||[]).forEach(k=>out[k]=v)})}
-  put(key,out);return out}
+  if(Object.keys(out).length)put(key,out);return out}
 const cap=(v,lead='Photo')=>`${lead}${v.y?' ('+esc(v.y)+')':''}: ${esc(v.a)}, ${ok(v.lu)?`<a href="${esc(v.lu)}" target="_blank" rel="noopener license">${esc(v.l)}</a>`:esc(v.l)}, <a href="${esc(ok(v.p))}" target="_blank" rel="noopener">Commons</a>`;
 const ok=u=>/^https:\/\//.test(u||'')?u:'';
 async function photo(el,sp,espn,name){if(!el||!espn)return;let v;try{v=await find(sp,espn)}catch(e){return}if(!v||!el.isConnected||!/^https:\/\/upload\.wikimedia\.org\//.test(v.u))return;

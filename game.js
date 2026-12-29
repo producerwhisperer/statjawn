@@ -42,7 +42,7 @@
 
   /* ------------------------------------------------ styles */
   const CSS = `
-.jb{--jy:#ffd60a;color:var(--ink,#e8ecf5)}
+.jb{--jy:var(--accline,#6cd0d6);color:var(--ink,#e8ecf5)}
 .jb [hidden]{display:none!important}
 .jb h2{margin:0 0 4px}
 .jb .jb-intro{color:var(--ink2,#b6bfd2);max-width:62ch;margin:0 0 18px}
@@ -61,7 +61,7 @@
 .jb-opts{display:flex;flex-wrap:wrap;gap:18px;margin:18px 0}
 .jb-seg{display:inline-flex;border:1px solid var(--line,#25304a);border-radius:10px;overflow:hidden}
 .jb-seg button{all:unset;cursor:pointer;padding:8px 14px;font-size:14px}
-.jb-seg button[aria-pressed=true]{background:var(--jy);color:#0b0f1c;font-weight:700}
+.jb-seg button[aria-pressed=true]{background:var(--jy);color:var(--on,#14191a);font-weight:700}
 .jb-seg button:focus-visible{outline:2px solid var(--jy);outline-offset:-2px}
 .jb-ol{font-size:13px;color:var(--mute,#8590a6);margin-bottom:6px}
 .jb-go{font-size:17px!important;padding:12px 26px!important}
@@ -84,7 +84,7 @@
 .jb-card kbd{display:inline-block;margin-right:4px;font:600 11px/1.4 inherit;padding:0 5px;border-radius:4px;background:#26314f;color:#c9d1e3}
 .jb.touch .jb-card kbd{display:none}
 .jb-k4{display:flex;gap:8px}.jb-k4 .jb-card{padding:8px 16px}
-.jb-banner{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none;font-weight:900;font-stretch:75%;letter-spacing:.02em;color:var(--jy);
+.jb-banner{position:absolute;left:0;right:0;top:38%;text-align:center;pointer-events:none;font-weight:900;letter-spacing:.02em;color:var(--jy);
  font-size:clamp(26px,6.5vw,64px);text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.6);animation:jbpop .35s ease-out}
 .jb-banner small{display:block;font-size:.34em;color:#fff;font-weight:700;letter-spacing:.04em;margin-top:2px}
 @keyframes jbpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
@@ -101,7 +101,7 @@
 .jb-log{margin-top:10px;font-size:13.5px;color:var(--ink2,#b6bfd2);min-height:3.6em}
 .jb-log div:first-child{color:var(--ink,#e8ecf5);font-weight:600}
 .jb-final{text-align:center;padding:10px 0}
-.jb-final .big{font-size:clamp(30px,5vw,52px);font-weight:900;font-stretch:80%;margin:6px 0}
+.jb-final .big{font-size:clamp(30px,5vw,52px);font-weight:900;margin:6px 0}
 .jb-final table{margin:16px auto;border-collapse:collapse;min-width:min(440px,100%)}
 .jb-final td,.jb-final th{padding:7px 12px;border-bottom:1px solid var(--line,#25304a);text-align:right;font-variant-numeric:tabular-nums}
 .jb-final th:first-child,.jb-final td:first-child{text-align:left}
@@ -732,14 +732,14 @@
 .rp-wp .lbl{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .rp-stage{position:relative;background:#06090f;border:1px solid #1c2540;overflow:hidden}
 .rp-stage canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;image-rendering:crisp-edges}
-.rp-banner{position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;font-weight:900;font-stretch:75%;color:#ffd60a;font-size:clamp(24px,6vw,58px);text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.6);animation:jbpop .35s ease-out}
+.rp-banner{position:absolute;left:0;right:0;top:36%;text-align:center;pointer-events:none;font-weight:900;color:#ffd60a;font-size:clamp(24px,6vw,58px);text-shadow:0 3px 0 #000,0 0 18px rgba(0,0,0,.6);animation:jbpop .35s ease-out}
 .rp-banner small{display:block;font-size:.34em;color:#fff;font-weight:700;margin-top:2px}
 .rp-feed{background:#0b1020;border:1px solid #1c2540;border-top:0;border-radius:0 0 12px 12px;padding:10px 14px;min-height:62px;font-size:14px}
 .rp-feed .now{font-weight:700;color:#fff}.rp-feed .prev{color:#8f9ab3;font-size:12.5px;margin-top:3px}
 .rp-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0}
 .rp-ctl .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .rp-seg{display:inline-flex;border:1px solid var(--line,#25304a);border-radius:10px;overflow:hidden}
-.rp-seg button{all:unset;cursor:pointer;padding:6px 11px;font-size:13px}.rp-seg button[aria-pressed=true]{background:#ffd60a;color:#0b0f1c;font-weight:700}
+.rp-seg button{all:unset;cursor:pointer;padding:6px 11px;font-size:13px}.rp-seg button[aria-pressed=true]{background:var(--accline,#6cd0d6);color:var(--on,#14191a);font-weight:700}
 .rp-seg button:focus-visible{outline:2px solid #ffd60a;outline-offset:-2px}
 .rp-box{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
 .rp-box h4{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:8px}.rp-box h4 i{width:10px;height:10px;border-radius:3px;display:inline-block}

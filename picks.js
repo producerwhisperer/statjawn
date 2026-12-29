@@ -26,7 +26,7 @@ function teamsIn(txt){const m=teamMap(),low=' '+txt.toLowerCase().replace(/[^a-z
 
 /* ---------- shared: data ---------- */
 const W=()=>S.week||{};
-const outSet=()=>new Set((W().out_names||[]).map(normName)),qSet=()=>new Set((W().q_names||[]).map(normName));
+const outSet=()=>new Set([...(W().out_names||[]),...(W().ir_names||[])].map(normName)),qSet=()=>new Set((W().q_names||[]).map(normName));
 function simGames(){return S.gsims?.games||[]}
 function propIndex(){if(S._pidx)return S._pidx;const all=[];simGames().forEach(g=>g.sum.props.forEach(p=>all.push({...p,g,nn:normName(p.name)})));S._pidx=all;return all}
 

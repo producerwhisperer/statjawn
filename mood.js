@@ -10,7 +10,7 @@ const css=`.md-sw{display:flex;gap:8px;margin:14px 0 18px;flex-wrap:wrap}.md-sw 
 .md-x{color:var(--mute);font-size:14.5px;margin:12px 0 0;line-height:1.55}@media(max-width:760px){.md-p{grid-template-columns:minmax(0,1fr) 128px;gap:8px 16px}.md-p>:last-child{grid-column:1/-1}}`;
 const cache={};
 async function load(f){return cache[f]||(cache[f]=await (await fetch(f)).json())}
-function person(p,esc,rev,inj){const c=p.m==null?'':p.m<0?'var(--bad)':p.m>0?'var(--good)':'var(--mute)';
+function person(p,esc,rev,inj){if(/^(out|doubtful)/i.test(inj||''))p={...p,m:null};const c=p.m==null?'':p.m<0?'var(--bad)':p.m>0?'var(--good)':'var(--mute)';
   return `<div class="md-p"${c?` style="--mc:${c}"`:''}><div class="md-n"><b>${esc(p.n)}</b><span>${esc(p.p)}, ${esc(p.t)}</span>${rev?'<br><span class="md-t">Revenge game</span>':''}</div><div>${p.m==null?`<span class="md-st">${esc(inj||p.st||'In doubt')}</span>`:`<div class="md-s" role="img" aria-label="Mood: ${W[p.m]}"><i style="left:calc((100% - 26px)*${(p.m+2)/4})"></i></div><span class="md-l">${W[p.m]}</span>`}</div><div>${(p.w||[]).map(w=>`<p>${esc(w.t)}<small>${esc(K[w.k]||'News')}, ${esc(w.d)}, <a href="${esc(w.u)}" target="_blank" rel="noopener">${esc(w.s)}</a></small></p>`).join('')}</div></div>`}
 const byMood=(a,b)=>Math.abs(b.m??-1)-Math.abs(a.m??-1);
 async function render(M,lg,C){const {S,esc,normName:nn,loadNBA}=C;if(!document.getElementById('md-css')){const s=document.createElement('style');s.id='md-css';s.textContent=css;document.head.appendChild(s)}

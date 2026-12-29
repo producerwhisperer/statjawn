@@ -444,7 +444,7 @@ details.story>summary{padding:14px 16px}
 .two>div>details.fsec{margin:0}
 .foldbar{display:flex;gap:6px;justify-content:flex-end;margin:-6px 0 12px}
 .foldbar .chip{min-height:30px;font-size:12.5px;padding:0 10px}
-.lede.clamp{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.lede.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .more{all:unset;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--mute);margin:-10px 0 12px;display:inline-block}
 .more:hover{color:var(--ink)}
 .lede.clamp+.more{margin-top:-12px}
@@ -1070,6 +1070,15 @@ html .hb-more{align-self:start;margin:4px 0 0;min-height:44px;display:flex;align
 @media(max-width:760px){html .hb-tile{grid-template-columns:minmax(0,1fr)}html .hb-th{width:max-content;min-width:132px;min-height:44px}html .hb-tb{grid-template-columns:minmax(0,1fr);padding:14px 0 0 22px;margin-left:22px;row-gap:18px}html .hb-tb::before{left:0;right:auto;top:-6px;bottom:0;height:auto;width:10px;margin-left:-5px}html .hb-tb .hb-r,html .hb-tb .hb-r:nth-child(n){padding:0 0 0 10px}html .hb-tb .hb-r::before,html .hb-tb .hb-r:nth-child(n)::before,html .hb-tb>div .hb-r::before{display:block;left:-35px;top:0;width:26px;height:26px;border-width:5px}html .hb-tb .hb-none,html .hb-tb .hb-foot{padding:0 0 0 10px}.logo{font-size:24px}.apps a{padding:0 13px}}
 /* phones: the name is already on screen, so the switch shows only the way to Lineups and everything stays on one row */
 @media(max-width:480px){.bar .apps a[aria-current]{display:none}.bar .in{column-gap:4px}}@media(max-width:380px){.bar .logo{font-size:20px}.bar .apps a{padding:0 9px;font-size:13px}}
+
+/* ===== audit fixes, Dec 29 ===== */
+.wx.nofold{display:block;background:none;padding:0;font-size:inherit;border-radius:0;margin:0}
+.lp-hero{align-items:start}.lp h1.big{line-height:1}
+.bdg{color:var(--on);font-weight:700;font-size:10.5px;line-height:16px;font-family:inherit;letter-spacing:0;white-space:nowrap}
+.ftag.pass{background:color-mix(in srgb,var(--sky) 14%,transparent);color:var(--sky)}.ftag.run{background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--violet)}
+.vtag.q{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}.vtag.out{background:color-mix(in srgb,var(--bad) 14%,transparent)}
+html a.lg-tab[aria-selected=true]{color:var(--on)!important}.sbig a:not(.alt){color:var(--on)!important}td .sub{color:var(--ink2)}
+@media(min-width:701px) and (max-width:1099px){.bar .in{flex-wrap:wrap!important;row-gap:4px}.bar .tsport{flex:1 1 0;min-width:0;max-width:none}.bar .gs{flex:0 1 200px;min-width:120px;margin:0}.bar .nav{order:20;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar .nav::-webkit-scrollbar{display:none}.bar .nav a{flex:none}}
 </style>
 <script>
 {
@@ -1898,7 +1907,7 @@ function weekShell(tab,body){
   $('#main').innerHTML=`<div class="crumb"><a href="#home">NFL</a> › This Week</div>
   <div class="ph" style="margin-bottom:8px"><div><h1>Week ${w.week} · ${esc(S.site==='FD'?'FanDuel':'DraftKings')} main slate</h1><div class="lede" style="margin:0">${mainGames().length} games · ${esc((w.slate_date||'').replace(/, \d{4}$/,''))} · ${esc(w.asof||'')}</div></div>
    <div class="chips" style="margin-left:auto" role="group" aria-label="Site">${['FD','DK'].map(s=>`<button class="chip" data-site="${s}" aria-pressed="${S.site===s}">${s==='FD'?'FanDuel':'DraftKings'}</button>`).join('')}</div></div>
-  ${ticker(mainGames())}<nav class="wtabs">${WTABS.map(([k,l])=>`<a href="#${k==='gamesims'?'':'week-'}${k}" class="${k===tab?'on':''}">${l}${tierBadge('week',k)}</a>`).join('')}</nav>
+  ${ticker(mainGames())}<nav class="wtabs">${WTABS.filter(t=>pool()||!WEB||t[0]===tab||['top7','bets','slate','tips','gamesims'].includes(t[0])).map(([k,l])=>`<a href="#${k==='gamesims'?'':'week-'}${k}" class="${k===tab?'on':''}">${l}${tierBadge('week',k)}</a>`).join('')}</nav>
   ${statusBar()}
   <div id="wbody">${body}</div>`;
   document.querySelectorAll('[data-site]').forEach(b=>b.addEventListener('click',()=>{S.site=b.dataset.site;store.set('site',S.site);route()}));
@@ -2085,7 +2094,7 @@ function wkBets(){
 function wkText(key,what){const t=W()[key]?.[S.site];if(!t)return needUpload(what);return `<div class="card prose">${t}</div>`}
 function weekPage(tab){
   if(!W()){notFound();return}
-  tab=WTABS.some(t=>t[0]===tab)?tab:'quick';
+  tab=WTABS.some(t=>t[0]===tab)?tab:(pool()||!WEB?'quick':'slate');
   if(!can('week',tab)){weekShell(tab,lockView('week',tab));return}
   const body={quick:wkQuick,top7:wkTop7,bets:wkBets,slate:wkSlate,tips:wkTips,plays:wkPlays,sims:wkSims,stacks:wkStacks,
     optimizer:()=>wkText('optimizerHtml','The build plan turns this week’s simulation into exposure targets, stack targets, your rules and ownership bands, for any lineup tool or building by hand.'),
@@ -2231,7 +2240,7 @@ async function picksPage(tab){shell(true);const M=$('#main');
     <div class="lk"><div class="lkc"><span class="tb" style="margin:0">Starter</span><h3>Pick checks come with every paid plan</h3><p style="margin:0;color:var(--ink2)">Starter ($4.99 a month) and All-Star both include them.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-plan="starter">Choose Starter</button></div></div></div></div></div>`;return}
   if(!S.gsims||!window.SJPicks)M.innerHTML='<p style="color:var(--mute);padding-top:20px">Hold up, running this week’s numbers…</p>';
-  try{await Promise.all([window.SJPicks?0:loadJS('picks.js?v=5'),S.gsims?0:fetch('gamesims.json').then(r=>r.json()).then(j=>S.gsims=j)])}catch(e){M.innerHTML='<p>Pick checks didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
+  try{await Promise.all([window.SJPicks?0:loadJS('picks.js?v=6'),S.gsims?0:fetch('gamesims.json').then(r=>r.json()).then(j=>S.gsims=j)])}catch(e){M.innerHTML='<p>Pick checks didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
   if(!location.hash.startsWith('#picks'))return;
   SJPicks.render(M,tab,{S,store,normName,esc,TEAMS,TMAP,tn,CITY,cur,val,CI,games,plink});
 }
@@ -2242,7 +2251,7 @@ async function gameSimsPage(){shell(true);const M=$('#main');
     <div class="lk"><div class="lkc"><span class="tb" style="margin:0">Starter</span><h3>Game sims come with every paid plan</h3><p style="margin:0;color:var(--ink2)">Starter ($4.99 a month) and All-Star both include them.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-plan="starter">Choose Starter</button></div></div></div></div></div>`;return}
   M.innerHTML='<p style="color:var(--mute);padding-top:20px">Spinning up the sims…</p>';
-  let D;try{if(!window.SJSim)await loadJS('simeng.js?v=2');if(!window.SJGame)await loadJS('game.js?v=5');D=S.gsims||(S.gsims=await (await fetch('gamesims.json')).json())}catch(e){M.innerHTML='<p>The game sims didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
+  let D;try{if(!window.SJSim)await loadJS('simeng.js?v=2');if(!window.SJGame)await loadJS('game.js?v=6');D=S.gsims||(S.gsims=await (await fetch('gamesims.json')).json());if(S.week&&+D.week!==+S.week.week){M.innerHTML=`<div class="crumb"><a href="#home">NFL</a> › <a href="#week">This Week</a></div><h1>Game sims</h1><div class="card empty"><b>Week ${esc(S.week.week)} sims are on the way.</b><br>Every game gets played thousands of times as soon as this week’s update runs. Until then, the <a href="#week">Week ${esc(S.week.week)} board</a> has the games and lines, and <a href="#game">Jawnball</a> is open.</div>`;return}}catch(e){M.innerHTML='<p>The game sims didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
   if(location.hash!=='#gamesims')return;
   const C=x=>CITY[x]?.[0]||x,A=x=>CITY[x]?.[1]||x,pc=v=>Math.round(v*100)+'%',f1=v=>(+v).toFixed(1);
   const games=D.games;let cur=store.get('gsGame','')||games[0]?.id;if(!games.find(g=>g.id===cur))cur=games[0]?.id;
@@ -2287,7 +2296,7 @@ async function gamePage(){shell(true);const M=$('#main');
     <div class="lk"><div class="lkc"><span class="tb" style="margin:0">Starter</span><h3>Jawnball comes with every paid plan</h3><p style="margin:0;color:var(--ink2)">Starter ($4.99 a month) and All-Star both include it, along with the weekly DFS hub and the research boards.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-plan="starter">Choose Starter</button></div></div></div></div></div>`;return}
   M.innerHTML='<div id="jbroot" style="max-width:1100px;margin:0 auto;padding-top:14px"><p style="color:var(--mute)">Lacing up Jawnball…</p></div>';
-  try{if(!window.SJGame)await loadJS('game.js?v=5')}catch(e){$('#jbroot').innerHTML='<p>Jawnball didn’t load. Check your connection and give it another go.</p>';return}
+  try{if(!window.SJGame)await loadJS('game.js?v=6')}catch(e){$('#jbroot').innerHTML='<p>Jawnball didn’t load. Check your connection and give it another go.</p>';return}
   if(location.hash!=='#game')return;
   SJGame.mount($('#jbroot'),{teams:gameTeams(),season:S.season});
 }
@@ -2437,10 +2446,26 @@ updBN();renderAcct();
 function railKey(h){if(h==='lg-nfl-injuries'||h==='lg-nfl-news')return 'nfl-inj';if(h==='lg-nba-injuries'||h==='lg-nba-news')return 'nba-inj';if(/^lg-(epl|ucl|mls)/.test(h))return 'lg-epl';if(h.startsWith('lg-'))return h.split('-').slice(0,2).join('-');if(['music','culture','markets','sports','home'].includes(h))return h;if(h==='')return 'home';if(h==='nba'||h.startsWith('nba-'))return h.startsWith('nba-picks')?'nba-picks':h.startsWith('nba-p-')?'nba-players':h;if(h==='week-top7')return 'top7';if(h==='week-bets')return 'bets';if(h==='week-sims'||h==='week-stacks')return 'sims';if(h==='week'||h.startsWith('week-'))return 'hub';
   if(h.startsWith('research'))return 'research';if(h==='matchups')return 'matchups';if(h==='targets')return 'targets';if(h.startsWith('stat-fpa'))return 'fantasy';
   if(h==='all-stats'||h.startsWith('stat-')||h.startsWith('p-'))return 'stats';if(h==='teams'||h.startsWith('team-'))return 'teams';if(h==='trends')return 'trends';if(h==='pricing')return 'pricing';if(h==='game')return 'game';if(h==='gamesims')return 'gamesims';if(h.startsWith('picks'))return 'picks';if(h==='weather')return 'weather';return 'home'}
+/* When every game of the loaded week is over, build the next week from games.json (schedule and opening lines) until the full update lands. */
+function rollWeek(w,m,g){try{
+  const KO=x=>Date.parse(x.date+'T'+x.time+':00-05:00'),last=Math.max(...w.games.map(KO));if(!(Date.now()>last+4*36e5))return w;
+  const c=g.cols,W2=w.week+1,all=g.rows.map(r=>Object.fromEntries(c.map((k,i)=>[k,r[i]]))).filter(r=>r.season===w.season&&r.type==='REG'&&r.week===W2);if(!all.length)return w;
+  const OFF={Tuesday:-5,Wednesday:-4,Thursday:-3,Friday:-2,Saturday:-1,Sunday:0,Monday:1};
+  const base=w.games.map(x=>x.date).sort().pop(),b=new Date(base+'T12:00:00Z');while(b.getUTCDay()!==0)b.setUTCDate(b.getUTCDate()-1);b.setUTCDate(b.getUTCDate()+7);
+  const day=o=>{const d=new Date(b);d.setUTCDate(d.getUTCDate()+o);return d.toISOString().slice(0,10)};
+  const games=all.filter(r=>r.total!=null&&r.spread!=null).map(r=>{const a=tn(r.away),h=tn(r.home),t=+r.total,s=+r.spread;return {id:a+'@'+h,away:a,home:h,day:r.day,date:day(OFF[r.day]??0),time:r.time,roof:r.roof,total:t,spread:s,
+    home_imp:(t+s)/2,away_imp:(t-s)/2,fav:s>0?h:s<0?a:'PK',fav_by:Math.abs(s),played:false,main:r.day==='Sunday'&&r.time>='13:00'&&r.time<'18:00'}}).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time)||y.total-x.total);
+  if(!games.length)return w;const mg=games.filter(x=>x.main),sun=new Date(b).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}),imp=[];
+  mg.forEach(x=>imp.push([x.away,x.away_imp,x.spread],[x.home,x.home_imp,-x.spread]));
+  m.current.slate_week=W2;m.current.played_this_week=[];
+  return {season:w.season,week:W2,through:m.current.through,played_this_week:[],slate_name:'Week '+W2+' Main Slate · '+sun,slate_date:sun,games,rolled:true,ir_names:w.ir_names,
+    rules:{rb_block:mg.filter(x=>x.spread>=10).map(x=>[x.away,'road dog by '+x.spread]),rb_reduce:imp.filter(x=>x[1]<20).map(x=>[x[0],'implied '+x[1].toFixed(2)]),qbwr_boost:[],qbwr_reduce:[],te_home:mg.map(x=>x.home),te_road:mg.map(x=>x.away)},
+    asof:'Opening lines for Week '+W2+'. Injury news, forecasts, bets and game sims load as the week goes on.',weather:[],weatherNote:'Forecasts post Thursday afternoon.',out_names:[],q_names:[],news_log:[]};
+}catch(e){console.error(e);return w}}
 function lockTime(){const g=(S.week?.games||[]).filter(x=>x.main&&!x.played).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))[0];return g?new Date(g.date+'T'+g.time+':00-05:00'):null}
 function renderRail(){const h=(location.hash||'#home').slice(1),k=railKey(h);document.querySelectorAll('#rail [data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===k));
   const w=S.week,el=$('#rweek');if(el&&w){const t=lockTime(),ms=t?t-Date.now():0;const left=ms>0?(ms>864e5?Math.floor(ms/864e5)+'d '+Math.floor(ms%864e5/36e5)+'h':Math.floor(ms/36e5)+'h '+Math.floor(ms%36e5/6e4)+'m'):'';
-    el.innerHTML=`<b>Week ${w.week}</b><span>${esc((w.slate_date||'').replace(/, \d{4}$/,''))} · ${(w.games||[]).filter(g=>g.main).length} games</span>${left?`<span class="lockt"><i></i>Lock in ${left}</span>`:'<span class="lockt live"><i></i>Games underway</span>'}`}
+    el.innerHTML=`<b>Week ${w.week}</b><span>${esc((w.slate_date||'').replace(/, \d{4}$/,''))} · ${(w.games||[]).filter(g=>g.main).length} games</span>${left?`<span class="lockt"><i></i>Lock in ${left}</span>`:(()=>{const a=(w.games||[]).filter(g=>g.main).map(g=>Date.parse(g.date+'T'+g.time+':00-05:00'));return Date.now()>Math.max(...a)+4*36e5})()?'<span class="lockt"><i></i>Main slate final</span>':'<span class="lockt live"><i></i>Games underway</span>'}`}
   const rn=$('#rnba');if(rn){const g=S.nba?.slate;rn.innerHTML=g?`<b>NBA tonight</b><span>${new Date(g.date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})} · ${g.games.length} games</span>${g.games[0]?`<span class="lockt"><i></i>First tip ${esc((()=>{let [hh,mm]=g.games[0].tip.slice(11).split(':').map(Number);return ((hh+11)%12+1)+':'+String(mm).padStart(2,'0')+(hh>=12?' p':' a')})())}</span>`:''}`:'<b>NBA</b><span>Pulling up tonight…</span>';if(!S.nba&&!S._nbaRail&&document.documentElement.dataset.sport!=='nfl'){S._nbaRail=1;loadNBA().then(renderRail).catch(()=>0)}}
   const up=$('#rup');if(up)up.innerHTML=level()<2?`<p>${level()?'Add sims, stacks, bets and the graded record.':'Unlock the weekly hub and research boards.'}</p><button class="btn pri sm" data-plan="${level()?'allpro':'starter'}">${level()?'Upgrade to All-Star':'Choose Starter'}</button>`:''}
 addEventListener('hashchange',renderRail);setInterval(renderRail,30000);
@@ -2644,7 +2669,7 @@ function foldify(){
     if(id in st)open=st[id];d.open=open;
     d.addEventListener('toggle',()=>{FOLD.set(id,d.open);if(d.open)window.dispatchEvent(new Event('resize'))})});
   // long page descriptions: one line + More
-  main.querySelectorAll('.lede').forEach(l=>{if(l.dataset.cl||(l.textContent||'').length<110||l.closest('.empty'))return;l.dataset.cl=1;l.classList.add('clamp');
+  main.querySelectorAll('.lede').forEach(l=>{if(l.dataset.cl||(l.textContent||'').length<110||l.closest('.empty'))return;l.dataset.cl=1;l.classList.add('clamp');if(l.scrollHeight<=l.clientHeight+3){l.classList.remove('clamp');return}
     const b=document.createElement('button');b.className='more';b.textContent='More';b.onclick=()=>{const o=l.classList.toggle('clamp');b.textContent=o?'More':'Less'};l.after(b)});
   // page-level expand / collapse
   const all=main.querySelectorAll('details.fold,details.mu');
@@ -2740,7 +2765,7 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 
 (async()=>{
   try{
-    const pre=loadSeason(2026);const [m,g,wk]=await Promise.all([fetch('meta.json').then(r=>r.json()),fetch('games.json').then(r=>r.json()),fetch('week.json').then(r=>r.ok?r.json():null).catch(()=>null)]);S.week=wk;
+    const pre=loadSeason(2026);const [m,g,wk]=await Promise.all([fetch('meta.json').then(r=>r.json()),fetch('games.json').then(r=>r.json()),fetch('week.json').then(r=>r.ok?r.json():null).catch(()=>null)]);S.week=rollWeek(wk,m,g);
     S.meta=m;S.games=g;if(!m.seasons[S.season])S.season=2026;
     await pre;await loadSeason(S.season);
     route();renderRail();renderAcct();

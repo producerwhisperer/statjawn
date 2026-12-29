@@ -75,64 +75,73 @@ const skel=n=>Array.from({length:n},()=>'<div class="hb-sk"></div>').join('');
 
 /* ---------- home ---------- */
 async function home(M){
-  const w=C.S.week||{},main=(w.games||[]).filter(g=>g.main).sort((a,b)=>b.total-a.total),sw=C.S.meta?.current?.slate_week;
+  const w=C.S.week||{},main=(w.games||[]).filter(g=>g.main&&!g.played).sort((a,b)=>b.total-a.total),sw=C.S.meta?.current?.slate_week;
   M.innerHTML=`<div class="hb nofold">
-  <section class="hb-hero">
-    <div class="hb-intro"><h1 class="hb-h1">Stats on everything.</h1>
+  <section class="hm-hero">
+    <div class="hm-l"><h1 class="hb-h1">Stats on everything.</h1>
       <p class="hb-sub">Sports, music, culture and the odds on what happens next. Whatever the jawn is, we count it.</p>
-      <nav class="hb-jump" aria-label="Sections">${Object.entries(SEC).map(([k,s])=>`<a href="${s.h}" style="--sc:${s.c}">${s.n}</a>`).join('')}</nav></div>
-    <article class="hb-sotd" id="hbSotd" aria-live="polite"><p class="hb-k">Stat of the day</p>${skel(3)}</article>
+      <nav class="hb-jump" aria-label="Start here"><a class="hm-cta" href="#picks">Check my picks</a>${Object.entries(SEC).map(([k,s])=>`<a href="${s.h}" style="--sc:${s.c}">${s.n}</a>`).join('')}</nav>
+      <article class="hm-sotd" id="hbSotd" aria-live="polite"><p class="hb-k">Stat of the day</p>${skel(2)}</article></div>
+    <div class="hm-wall" id="hmWall"><div class="hm-ph0"></div><div class="hm-ph0"></div><div class="hm-ph0"></div></div>
   </section>
-  <div class="hb-grid">
-    ${tile('sports','Sports',`NFL Week ${sw||''} and the NBA tonight`,'hbSp')}
-    ${tile('music','Music','The top-selling songs in America','hbMu')}
-    ${tile('culture','Culture','What everyone is reading and watching','hbCu')}
-    ${tile('markets','Markets','The odds on what happens next','hbMk')}
-  </div>
-  <section class="dict hb-dict" aria-labelledby="dict-h"><h2 id="dict-h" class="dict-h">Stat Jawn, defined.</h2><div class="dict-g">
-    <div class="dict-e"><p class="dict-w"><b class="dict-hw">stat</b> <span class="dict-pr">/stat/</span> <i>noun</i></p><ol><li>A number that settles the argument.</li><li>What actually happened, counted.</li></ol><p class="dict-x">“Don't tell me. Show me the stat.”</p></div>
-    <div class="dict-e"><p class="dict-w"><b class="dict-hw">jawn</b> <span class="dict-pr">/jawn/</span> <i>noun</i></p><ol><li>Any person, place or thing. Whatever you're talking about, it's a jawn.</li><li>A whole situation, good or bad.</li></ol><p class="dict-x">“What's the number on that jawn?”</p></div>
-    <div class="dict-e on"><p class="dict-w"><b class="dict-hw">Stat Jawn</b> <i>noun</i></p><ol><li>Where anything gets counted: a game, a song, a movie, an election.</li><li>The numbers, told straight.</li></ol><p class="dict-x">“Look it up on Stat Jawn.”</p></div></div></section>
-  </div>`;
-  const cands=[];
-  // sports tile
-  const sp=$('#hbSp');const spRows=[];
-  if(main[0]){spRows.push(row('#week',`NFL Week ${sw}`,`${esc(main[0].away)} @ ${esc(main[0].home)} has the top total`,main[0].total,'points'));
-    cands.push({k:'sports',big:String(main[0].total),unit:'points',txt:`${esc(main[0].away)} at ${esc(main[0].home)} has the highest total on the NFL Week ${sw} board, ${esc(main[0].fav)} by ${main[0].fav_by}.`,src:'Week '+sw+' lines',href:'#week',go:'Open the NFL board',w:1})}
-  spRows.push(row('#picks','Check my picks','Paste lineups, props or bets and get them checked','','',1));
-  sp.innerHTML=spRows.join('')+`<div id="hbNba"></div><div id="hbLg"></div>`;
-  if(window.SJLeagues){const lg=$('#hbLg');if(C.WEB)SJLeagues.games().then(a=>{const el=$('#hbLg');if(!el)return;const g=a.filter(x=>x.n),n=g.reduce((t,x)=>t+x.n,0);
-    el.innerHTML=row('#sports','More leagues',g.length?g.map(x=>esc(x.name)+' '+x.n).join(' · '):'MLB, NHL, college and soccer',n||'',n?'games today':'')}).catch(()=>0);
-    else if(lg)lg.innerHTML=row('#sports','More leagues','MLB, NHL, college and soccer','','',1)}
-  (C.loadNBA?C.loadNBA():Promise.reject()).then(()=>{const g=C.S.nba?.slate?.games||[];const el=$('#hbNba');if(el&&g.length)el.innerHTML=row('#nba','NBA tonight',g.slice(0,3).map(x=>esc(x.away+' @ '+x.home)).join(' · ')+(g.length>3?' and more':''),g.length,g.length===1?'game':'games')}).catch(()=>0);
-  // music
-  const mu=itunes('topsongs',100).then(s=>{const el=$('#hbMu');if(!el)return;
-    el.innerHTML=s.slice(0,3).map(x=>row('#music',`#${x.rank}`,`${esc(x.name)} <span class="sub">${esc(x.artist)}</span>`,'','',0)).join('');
-    cands.push({k:'music',big:'#1',unit:'',txt:`<b>${esc(s[0].name)}</b> by ${esc(s[0].artist)} is the top-selling song on iTunes in the US right now.`,src:'iTunes Store top songs, US',href:'#music',go:'See the full chart',w:1});
-    const old=s.slice(0,40).filter(x=>x.date).map(x=>({x,y:+x.date.slice(0,4)})).sort((a,b)=>a.y-b.y)[0];const yr=new Date().getFullYear();
-    if(old&&yr-old.y>=20)cands.push({k:'music',big:String(yr-old.y),unit:'years old',txt:`<b>${esc(old.x.name)}</b> by ${esc(old.x.artist)} came out in ${old.y} and sits at #${old.x.rank} on the iTunes chart today.`,src:'iTunes Store top songs, US',href:'#music',go:'See the full chart',w:2});
-  }).catch(()=>{const el=$('#hbMu');if(el)el.innerHTML=offline('music')});
-  // culture
-  const cu=wiki().then(r=>{const el=$('#hbCu');if(!el)return;const a=r.a.slice(0,3);
-    el.innerHTML=a.map(x=>row('#culture',K(x.v),esc(x.t),'','',0)).join('')+`<p class="hb-foot">Most-read Wikipedia pages, ${esc(r.d.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}))}</p>`;
-    const top=r.a.find(x=>!/^(Killing|Death|Murder|Deaths|Shooting|Assassination) /.test(x.t));
-    if(top)cands.push({k:'culture',big:K(top.v),unit:'reads',txt:`The Wikipedia page for <b>${esc(top.t)}</b> got ${top.v.toLocaleString()} views ${r.d.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})}, the most of any article that wasn't a tragedy or a site page.`,src:'Wikipedia pageviews',href:'#culture',go:'See what people are reading',w:1});
-  }).catch(()=>{const el=$('#hbCu');if(el)el.innerHTML=offline('culture')});
-  // markets
-  const mk=pmAll().then(evs=>{const el=$('#hbMk');if(!el)return;const mv=movers(evs);
-    el.innerHTML=mv.list.slice(0,3).map(x=>row('#markets',pts(x.ch),`${esc(x.e.multi?x.r.label:x.e.title)} <span class="sub">now ${pc(x.r.p)}</span>`,'','',0,'',x.ch>0?'up':'dn')).join('')+`<p class="hb-foot">Biggest odds moves, last ${mv.span}</p>`;
-    const t=mv.list[0];if(t)cands.push({k:'markets',big:pts(t.ch).replace(/ pts?$/,''),unit:'points in '+mv.span,txt:`The odds on <b>${esc(t.e.multi?t.e.title+': '+t.r.label:t.e.title)}</b> moved from ${pc(Math.min(1,Math.max(0,t.r.p-t.ch)))} to ${pc(t.r.p)}.`,src:'Polymarket',href:'#markets',go:'See every move',w:Math.abs(t.ch)>=.1?5:1.5});
-  }).catch(()=>{const el=$('#hbMk');if(el)el.innerHTML=offline('markets')});
+  <div class="hb-grid">${['sports','music','culture','markets'].map(k=>tile(k,SEC[k].n,'','hb_'+k)).join('')}</div>
+  <section class="hm-def"><p><b>jawn</b> <span>/jawn/ noun</span></p><p>Any person, place or thing. Whatever you’re talking about, it’s a jawn. We’ve got the stat on it.</p></section></div>`;
+  M.querySelectorAll('.hb-tb').forEach(e=>{e.classList.add('pics');e.innerHTML='<div class="hm-sk"></div>'.repeat(4)});
+  const box=k=>$('#hb_'+k),cands=[],nn=C.S&&window.SJPic,t12=t=>{const[h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')};
+  await SJPic.load();if(!box('sports'))return;
+  const card=(href,pic,big,name,sub,extra='')=>`<div class="pc">${pic}<div class="pc-t"><a class="pc-a" href="${href}"><b class="pc-b">${big}</b><b class="pc-n">${name}</b></a>${sub?`<span>${sub}</span>`:''}${extra}</div></div>`;
+  const duel=(sp,a,h,ja,jh)=>`<div class="pc-p duel" aria-hidden="true">${ja}<i>at</i>${jh}</div>`;
+
+  /* sports: jersey matchups */
+  const g0=main[0],nfl=g0?card('#week',duel('nfl',g0.away,g0.home,SJPic.byName(g0.away_qb,g0.away,96),SJPic.byName(g0.home_qb,g0.home,96)),`${g0.total}<small>point total</small>`,`${esc(g0.away)} at ${esc(g0.home)}`,`NFL Week ${sw}, ${esc(String(g0.day||'').slice(0,3))} ${t12(g0.time)}`):'';
+  const more=(n,sub)=>card('#sports',`<div class="pc-p dots" aria-hidden="true">${['#f74902','#0038a8','#0b7a3b','#8a1538','#f2a900','#4b2e83','#00843d','#c8102e','#1d428a','#5a2d81','#0077c8','#d14124'].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`,n?`${n}<small>games today</small>`:'9 leagues','Every other league',sub);
+  const sp=()=>{const el=box('sports');if(!el)return;const N=C.S.nba?.slate?.games||[],P=C.S.nba?.players||[],star=t=>P.filter(p=>p.team===t&&!/^(out|doubtful)/i.test(p.inj||'')).sort((a,b)=>b.fd-a.fd)[0];
+    const nb=[...N].sort((a,b)=>b.total-a.total).slice(0,nfl?2:3).map(g=>{const a=star(g.away),h=star(g.home);return card('#nba',duel('nba',g.away,g.home,SJPic.byId('nba',a?.id,g.away,96),SJPic.byId('nba',h?.id,g.home,96)),`${Math.round(g.proj[0])}–${Math.round(g.proj[1])}<small>projected</small>`,`${esc(g.away)} at ${esc(g.home)}`,`NBA tonight, ${t12(g.tip.slice(11,16))}`)});
+    el.innerHTML=nfl+nb.join('')+`<div id="hmMore" style="display:contents">${more(0,'Scores, standings and leaders')}</div>`;
+    if(C.WEB&&window.SJLeagues)SJLeagues.games().then(a=>{const m=$('#hmMore'),g=a.filter(x=>x.n);if(m&&g.length)m.innerHTML=more(g.reduce((t,x)=>t+x.n,0),g.sort((x,y)=>y.n-x.n).slice(0,3).map(x=>esc(x.name)+' '+x.n).join(', '))}).catch(()=>0)};
+  if(g0)cands.push({k:'sports',big:String(g0.total),unit:'points',txt:`${esc(g0.away)} at ${esc(g0.home)} has the highest total on the NFL Week ${sw} board.`,src:'Week '+sw+' lines',href:'#week',go:'Open the NFL board',w:1});
+  const nbaP=(C.loadNBA?C.loadNBA():Promise.reject()).catch(()=>0).then(sp);
+
+  /* faces: tonight's top NBA projections and NFL players a normal game away from a bonus. Free photos first, jerseys if there are none */
+  nbaP.then(async()=>{const on=new Set((C.S.nba?.slate?.games||[]).flatMap(g=>[g.away,g.home]));const L=(C.S.nba?.players||[]).filter(p=>on.has(p.team)&&p.proj&&!/^(out|doubtful|questionable)/i.test(p.inj||'')).sort((a,b)=>b.proj.fd-a.proj.fd).slice(0,5).map(p=>({sp:'nba',id:p.id,e:p.id,n:p.name,t:p.team,href:'#nba-p-'+p.id,big:p.proj.fd.toFixed(1),u:'projected FanDuel points',s:'NBA tonight vs '+p.proj.opp}));
+    let B=[];try{const m=await J('mood.json'),out=new Set([...(w.out_names||[]),...(w.ir_names||[])]),U={rec:['catch','catches'],ry:['rushing yard','rushing yards'],recy:['receiving yard','receiving yards'],scr:['yard','yards'],rectd:['touchdown','touchdowns'],rtd:['touchdown','touchdowns'],py:['passing yard','passing yards']};
+      const seen=new Set();B=((m.bonus||{}).rows||[]).filter(x=>U[x.k]&&x.r[1]&&x.r[0]/x.r[1]>=.6&&!out.has(x.n)&&!seen.has(x.n)&&seen.add(x.n)&&m.games.some(g=>(g.a===x.t||g.h===x.t)&&Date.parse(g.date+'T'+g.time+':00-05:00')>Date.now())).sort((a,b)=>b.m*(b.k==='rec'?12:1)-a.m*(a.k==='rec'?12:1)).slice(0,4).map(x=>({sp:'nfl',e:SJPic.nid(x.n,x.t),n:x.n,t:x.t,href:'#bonuses',big:x.a,u:'bonus on the line',s:`Needs ${x.d} ${U[x.k][x.d===1?0:1]}`}))}catch(e){}
+    const Q=[L[0],B[0],L[1],B[1],L[2],B[2],L[3]].filter(Boolean);if(!Q.length)return;
+    const jer=x=>x.sp==='nba'?SJPic.byId('nba',x.id,x.t,150):SJPic.byName(x.n,x.t,150);
+    const put=A=>{const el=$('#hmWall');if(el)el.innerHTML=A.slice(0,3).map((x,i)=>`<figure class="face${i?'':' lead'}"><div class="fp">${x.v?`<img src="${esc(x.v.u)}" alt="${esc(x.n)}">`:jer(x)}</div><figcaption><a href="${x.href}"><b>${esc(x.n)}</b></a><span class="fb">${esc(x.big)}</span><span>${esc(x.u)}. ${esc(x.s)}</span>${x.v?`<small>${SJPic.cap(x.v)}</small>`:''}</figcaption></figure>`).join('')};
+    put(Q);const wait=x=>new Promise(r=>{setTimeout(()=>r(null),6000);SJPic.find(x.sp,x.e).then(r,()=>r(null))});
+    const V=await Promise.all(Q.map(async x=>{x.v=x.e?await wait(x):null;if(x.v)await new Promise(r=>{const i=new Image();i.onload=()=>r(x.wide=i.width>i.height*1.25);i.onerror=()=>{x.v=null;r()};i.src=x.v.u});return x}));
+    const has=V.filter(x=>x.v);if(has.length)put([...has.filter(x=>!x.wide),...has.filter(x=>x.wide),...V.filter(x=>!x.v)])}).catch(()=>0);
+
+  /* music: covers, next to Apple's badge */
+  const mu=itunes('topsongs',100).then(s=>{const el=box('music');if(!el)return;
+    el.innerHTML=s.slice(0,4).map(x=>card(esc(x.url||'#music'),`<div class="pc-p"><img src="${esc(x.img.replace(/\/\d+x\d+bb/,'/400x400bb'))}" alt="Cover of ${esc(x.name)}" loading="lazy"></div>`,'#'+x.rank,esc(x.name),esc(x.artist))).join('')+'<a class="apb hm-ap" href="https://music.apple.com/us/new/top-charts" target="_blank" rel="noopener"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us" alt="Listen on Apple Music"></a>';
+    el.querySelectorAll('.pc-a').forEach(a=>{a.target='_blank';a.rel='noopener'});
+    cands.push({k:'music',big:'#1',unit:'',txt:`<b>${esc(s[0].name)}</b> by ${esc(s[0].artist)} is the top-selling song on iTunes in the US.`,src:'iTunes top songs',href:'#music',go:'See the full chart',w:1});
+    const old=s.slice(0,40).filter(x=>x.date).map(x=>({x,y:+x.date.slice(0,4)})).sort((a,b)=>a.y-b.y)[0],yr=+etDate().slice(0,4);
+    if(old&&yr-old.y>=20)cands.push({k:'music',big:String(yr-old.y),unit:'years old',txt:`<b>${esc(old.x.name)}</b> came out in ${old.y} and is #${old.x.rank} on iTunes today.`,src:'iTunes top songs',href:'#music',go:'See the full chart',w:2});
+  }).catch(()=>{const el=box('music');if(el){el.classList.remove('pics');el.innerHTML=offline('music')}});
+
+  /* culture: most-read articles that have a free picture */
+  const cu=wiki().then(async r=>{const day=r.d.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'}),ok=r.a.filter(x=>!/^(Killing|Death|Murder|Deaths|Shooting|Assassination|List of|\d{4} .*(attack|shooting|crash))/i.test(x.t)).slice(0,16);let pic={};try{pic=await SJPic.wiki(ok.map(x=>decodeURIComponent(x.slug)))}catch(e){}
+    const el=box('culture');if(!el)return;const P=x=>pic[decodeURIComponent(x.slug)],A=[...ok.filter(P),...ok.filter(x=>!P(x))].slice(0,4).sort((a,b)=>b.v-a.v);
+    el.innerHTML=A.map(x=>{const v=P(x);return card(wkURL(x.slug),v?`<div class="pc-p"><img src="${esc(v.u)}" alt="${esc(x.t)}" loading="lazy"></div>`:`<div class="pc-p ltr" aria-hidden="true">${esc(x.t[0])}</div>`,`${K(x.v)}<small>reads ${esc(day)}</small>`,esc(x.t),'',v?`<small class="pc-c">${SJPic.cap(v)}</small>`:'')}).join('');
+    el.querySelectorAll('.pc-a').forEach(a=>{a.target='_blank';a.rel='noopener'});
+    const top=ok[0];if(top)cands.push({k:'culture',big:K(top.v),unit:'reads',txt:`<b>${esc(top.t)}</b> was one of the most-read Wikipedia pages on ${day}.`,src:'Wikipedia pageviews',href:'#culture',go:'See what people are reading',w:1});
+  }).catch(()=>{const el=box('culture');if(el){el.classList.remove('pics');el.innerHTML=offline('culture')}});
+
+  /* markets: before and after bars */
+  const bar=(a,b)=>`<div class="mvb" role="img" aria-label="${pc(a)} before, ${pc(b)} now"><i style="height:${Math.max(3,a*100)}%"><em>${pc(a)}</em></i><i class="now" style="height:${Math.max(3,b*100)}%"><em>${pc(b)}</em></i></div>`,was=t=>Math.min(1,Math.max(0,t.r.p-t.ch));
+  const mk=pmAll().then(evs=>{const el=box('markets');if(!el)return;const mv=movers(evs),seen=new Set(),L=mv.list.filter(x=>!seen.has(x.e.id)&&seen.add(x.e.id)).slice(0,4);
+    el.innerHTML=L.map(x=>card(pmURL(x.e),`<div class="pc-p mk">${bar(was(x),x.r.p)}</div>`,`<span class="${x.ch>0?'up':'dn'}">${pts(x.ch)}</span><small>in ${mv.span}</small>`,esc(x.e.title),x.e.multi?esc(x.r.label):'')).join('');
+    el.querySelectorAll('.pc-a').forEach(a=>{a.target='_blank';a.rel='noopener'});
+    const t=mv.list[0];if(t)cands.push({k:'markets',big:pts(t.ch).replace(/ pts?$/,''),unit:'points in '+mv.span,txt:`<b>${esc(t.e.multi?t.e.title+': '+t.r.label:t.e.title)}</b> went from ${pc(was(t))} to ${pc(t.r.p)}.`,src:'Polymarket',href:'#markets',go:'See every move',w:Math.abs(t.ch)>=.1?5:1.5});
+  }).catch(()=>{const el=box('markets');if(el){el.classList.remove('pics');el.innerHTML=offline('markets')}});
   await Promise.allSettled([mu,cu,mk]);
-  const so=$('#hbSotd');if(!so)return;
-  if(!cands.length){so.innerHTML=`<p class="hb-k">Stat of the day</p>${offline('home')}`;return}
-  const day=Math.floor((Date.now()-5*36e5)/864e5);const strong=cands.filter(c=>c.w>=5);
-  const pool=strong.length?strong:cands,pick=pool[day%pool.length],rest=cands.filter(c=>c!==pick).slice(0,3);
+  const so=$('#hbSotd');if(!so)return;if(!cands.length){so.remove();return}
+  const day=Math.floor((Date.now()-5*36e5)/864e5),strong=cands.filter(c=>c.w>=5),pool=strong.length?strong:cands,pick=pool[day%pool.length];
   so.style.setProperty('--sc',SEC[pick.k].c);
-  so.innerHTML=`<p class="hb-k">Stat of the day <span>${SEC[pick.k].n}</span></p>
-    <p class="hb-big">${pick.big}${pick.unit?`<small>${esc(pick.unit)}</small>`:''}</p><p class="hb-txt">${pick.txt}</p>
-    <p class="hb-src">${esc(pick.src)} · <a href="${pick.href}">${pick.go}</a></p>
-    ${rest.length?`<div class="hb-also"><p class="hb-k">Also today</p>${rest.map(c=>`<a href="${c.href}" style="--sc:${SEC[c.k].c}"><b>${c.big}${c.unit?' '+esc(c.unit):''}</b><span>${c.txt.replace(/<[^>]+>/g,'')}</span></a>`).join('')}</div>`:''}`;
+  so.innerHTML=`<p class="hb-k">Stat of the day <span>${SEC[pick.k].n}</span></p><p class="hm-big">${pick.big}${pick.unit?`<small>${esc(pick.unit)}</small>`:''}</p><p class="hb-txt">${pick.txt}</p><p class="hb-src">${esc(pick.src)} · <a href="${pick.href}">${pick.go}</a></p>`;
 }
 function tile(k,n,sub,id){const s=SEC[k];return `<section class="hb-tile" style="--sc:${s.c}"><a class="hb-th" href="${s.h}"><h2>${n}</h2><span>${sub}</span></a><div class="hb-tb" id="${id}">${skel(3)}</div><a class="hb-more" href="${s.h}">Open ${n}</a></section>`}
 function row(href,k,v,n,ns,soft,img,dir){return `<a class="hb-r${soft?' soft':''}" href="${href}">${img?`<img src="${esc(img)}" alt="" loading="lazy" width="36" height="36">`:`<span class="hb-rk${dir?' '+dir:''}">${k}</span>`}<span class="hb-rv">${img?`<b class="hb-rn">${k}</b> `:''}${v}</span>${n!==''&&n!=null?`<span class="hb-rn2">${n}<small>${ns}</small></span>`:''}</a>`}

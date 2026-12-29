@@ -152,7 +152,7 @@ async function music(M){
   const prev=snap&&now-snap.t>=36e5?snap:null;
   if(!snap||now-snap.t>12*36e5)LS.set(key,{t:now,r:Object.fromEntries(s.map(x=>[x.id,x.rank])),prev:snap?.r?{t:snap.t,r:snap.r}:null});
   const base=prev||(snap?.prev||null);
-  const mv=x=>{if(!base)return '';const r=base.r[x.id];if(r==null)return '<span class="hb-mv new">New</span>';const d=r-x.rank;return d>0?`<span class="hb-mv up">▲${d}</span>`:d<0?`<span class="hb-mv dn">▼${-d}</span>`:'<span class="hb-mv">–</span>'};
+  const mv=x=>{if(!base)return '<span class="hb-mv"></span>';const r=base.r[x.id];if(r==null)return '<span class="hb-mv new">New</span>';const d=r-x.rank;return d>0?`<span class="hb-mv up">▲${d}</span>`:d<0?`<span class="hb-mv dn">▼${-d}</span>`:'<span class="hb-mv">–</span>'};
   const prim=a=>a.split(/,| & | feat\.? | x /i)[0].trim();
   const cnt={};s.forEach(x=>{const a=prim(x.artist);cnt[a]=(cnt[a]||0)+1});const topA=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
   const yrs=s.filter(x=>x.date).map(x=>({x,y:+x.date.slice(0,4)})).sort((a,b)=>a.y-b.y);

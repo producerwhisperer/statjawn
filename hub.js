@@ -90,15 +90,18 @@ async function home(M){
   const box=k=>$('#hb_'+k),cands=[],nn=C.S&&window.SJPic,t12=t=>{const[h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')};
   await SJPic.load();if(!box('sports'))return;
   const card=(href,pic,big,name,sub,extra='')=>`<div class="pc">${pic}<div class="pc-t"><a class="pc-a" href="${href}"><b class="pc-b">${big}</b><b class="pc-n">${name}</b></a>${sub?`<span>${sub}</span>`:''}${extra}</div></div>`;
-  const duel=(sp,a,h,ja,jh)=>`<div class="pc-p duel" aria-hidden="true">${ja}<i>at</i>${jh}</div>`;
+  const TN={nfl:{ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',KC:'Chiefs',LA:'Rams',LAR:'Rams',LAC:'Chargers',LV:'Raiders',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SEA:'Seahawks',SF:'49ers',TB:'Buccaneers',TEN:'Titans',WAS:'Commanders'},nba:{ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GS:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NO:'Pelicans',NY:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SA:'Spurs',SAC:'Kings',TOR:'Raptors',UTAH:'Jazz',WSH:'Wizards'}},tn=(sp,t)=>esc(TN[sp][t]||t);
+  /* team against team, laid out like a scoreboard. Never a player's number here: it read as one player against another */
+  const row=(sp,t,n)=>{const c=SJPic.cols(sp,t);return `<span style="background:${c.bg};color:${c.ink};border-color:${c.trim}"><b>${esc(t)}</b><em>${Math.round(n)}</em></span>`};
+  const game=(sp,href,a,h,na,nh,what,when)=>`<div class="pc"><div class="pc-p sb" role="img" aria-label="${tn(sp,a)} ${Math.round(na)}, ${tn(sp,h)} ${Math.round(nh)}">${row(sp,a,na)}${row(sp,h,nh)}</div><div class="pc-t"><a class="pc-a" href="${href}"><b class="pc-n tm">${tn(sp,a)} at ${tn(sp,h)}</b></a><span>${what}</span><br><span>${when}</span></div></div>`;
 
-  /* sports: jersey matchups */
-  const g0=main[0],nfl=g0?card('#week',duel('nfl',g0.away,g0.home,SJPic.byName(g0.away_qb,g0.away,96),SJPic.byName(g0.home_qb,g0.home,96)),`${g0.total}<small>point total</small>`,`${esc(g0.away)} at ${esc(g0.home)}`,`NFL Week ${sw}, ${esc(String(g0.day||'').slice(0,3))} ${t12(g0.time)}`):'';
-  const more=(n,sub)=>card('#sports',`<div class="pc-p dots" aria-hidden="true">${['#f74902','#0038a8','#0b7a3b','#8a1538','#f2a900','#4b2e83','#00843d','#c8102e','#1d428a','#5a2d81','#0077c8','#d14124'].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`,n?`${n}<small>games today</small>`:'9 leagues','Every other league',sub);
-  const sp=()=>{const el=box('sports');if(!el)return;const N=C.S.nba?.slate?.games||[],P=C.S.nba?.players||[],star=t=>P.filter(p=>p.team===t&&!/^(out|doubtful)/i.test(p.inj||'')).sort((a,b)=>b.fd-a.fd)[0];
-    const nb=[...N].sort((a,b)=>b.total-a.total).slice(0,nfl?2:3).map(g=>{const a=star(g.away),h=star(g.home);return card('#nba',duel('nba',g.away,g.home,SJPic.byId('nba',a?.id,g.away,96),SJPic.byId('nba',h?.id,g.home,96)),`${Math.round(g.proj[0])}–${Math.round(g.proj[1])}<small>projected</small>`,`${esc(g.away)} at ${esc(g.home)}`,`NBA tonight, ${t12(g.tip.slice(11,16))}`)});
-    el.innerHTML=nfl+nb.join('')+`<div id="hmMore" style="display:contents">${more(0,'Scores, standings and leaders')}</div>`;
-    if(C.WEB&&window.SJLeagues)SJLeagues.games().then(a=>{const m=$('#hmMore'),g=a.filter(x=>x.n);if(m&&g.length)m.innerHTML=more(g.reduce((t,x)=>t+x.n,0),g.sort((x,y)=>y.n-x.n).slice(0,3).map(x=>esc(x.name)+' '+x.n).join(', '))}).catch(()=>0)};
+  /* sports: scoreboards */
+  const g0=main[0],nfl=g0?game('nfl','#week',g0.away,g0.home,g0.away_imp,g0.home_imp,'Score the odds expect',`NFL Week ${sw}, ${esc(String(g0.day||'').slice(0,3))} ${t12(g0.time)}`):'';
+  const more=(n,L)=>`<div class="pc"><div class="pc-p lg">${L.map(x=>`<span><b>${esc(x[0])}</b>${x[1]?`<em>${x[1]}</em>`:''}</span>`).join('')}</div><div class="pc-t"><a class="pc-a" href="#sports"><b class="pc-n tm">Every other league</b></a><span>${n?n+' games today':'Scores, standings and leaders'}</span></div></div>`;
+  const sp=()=>{const el=box('sports');if(!el)return;const N=C.S.nba?.slate?.games||[];
+    const nb=[...N].sort((a,b)=>b.total-a.total).slice(0,nfl?2:3).map(g=>game('nba','#nba',g.away,g.home,g.proj[0],g.proj[1],'Our projected score',`NBA tonight, ${t12(g.tip.slice(11,16))}`));
+    el.innerHTML=nfl+nb.join('')+`<div id="hmMore" style="display:contents">${more(0,[['NHL'],['MLB'],['Soccer'],['Golf']])}</div>`;
+    if(C.WEB&&window.SJLeagues)SJLeagues.games().then(a=>{const m=$('#hmMore'),g=a.filter(x=>x.n);if(m&&g.length)m.innerHTML=more(g.reduce((t,x)=>t+x.n,0),g.sort((x,y)=>y.n-x.n).slice(0,4).map(x=>[x.name,x.n]))}).catch(()=>0)};
   if(g0)cands.push({k:'sports',big:String(g0.total),unit:'points',txt:`${esc(g0.away)} at ${esc(g0.home)} has the highest total on the NFL Week ${sw} board.`,src:'Week '+sw+' lines',href:'#week',go:'Open the NFL board',w:1});
   const nbaP=(C.loadNBA?C.loadNBA():Promise.reject()).catch(()=>0).then(sp);
 

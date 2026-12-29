@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" data-theme-default="dark">
-<head>
+<head><script>(()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{const x=new URL(typeof u==='string'?u:u.url,location.href);if(x.origin===location.origin&&/\.json$/.test(x.pathname)&&!(o&&o.cache))o={...(o||{}),cache:'no-cache'}}catch(e){}return f(u,o)};
+if(!/(^|\.)statjawn\.com$/.test(location.hostname))return;const tag=()=>Promise.all([location.pathname,'week.json','nba.json','calls/index.json'].map(u=>f(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?r.headers.get('etag')||r.headers.get('last-modified'):Promise.reject()))).then(a=>a.join()).catch(()=>null);let t0=null,last=Date.now();addEventListener('load',()=>tag().then(t=>t0=t));
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-last<6e4)return;last=Date.now();const t=await tag();if(!t)return;if(!t0){t0=t;return}if(t!==t0&&!/picks|game$/.test(location.hash)&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))location.reload()})})()</script>
 <style>body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>{let t="";try{t=localStorage.getItem("sbx_theme")||""}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark")}</script>
 
 <meta charset="utf-8">

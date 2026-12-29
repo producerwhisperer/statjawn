@@ -80,7 +80,7 @@ function game(e,k){
   const a=cs.find(x=>x.homeAway==='away')||cs[0],h=cs.find(x=>x.homeAway==='home')||cs[1];
   const odd=c.odds?.[0],bc=(c.broadcasts||[]).flatMap(b=>b.names||[]).slice(0,2).join(', ');
   const t=x=>{if(!x)return '';const tm=x.team||{},rk=x.curatedRank?.current;const w=s.state==='post'&&x.winner;
-    return `<div class="lg-tm${w?' w':''}${s.state==='post'&&!x.winner&&cs.some(y=>y.winner)?' l':''}">${tm.logo?`<img src="${esc(tm.logo)}" alt="" width="24" height="24" loading="lazy">`:'<i></i>'}<span>${rk&&rk<=25?`<small>${rk}</small> `:''}${esc(tm.shortDisplayName||tm.displayName||tm.abbreviation)}${x.records?.[0]?.summary?` <small class="rec">${esc(x.records[0].summary)}</small>`:''}</span><b>${s.state==='pre'?'':esc(x.score??'')}</b></div>`};
+    return `<div class="lg-tm${w?' w':''}${s.state==='post'&&!x.winner&&cs.some(y=>y.winner)?' l':''}">${SJPic.chip(tm,22)||'<i></i>'}<span>${rk&&rk<=25?`<small>${rk}</small> `:''}${esc(tm.shortDisplayName||tm.displayName||tm.abbreviation)}${x.records?.[0]?.summary?` <small class="rec">${esc(x.records[0].summary)}</small>`:''}</span><b>${s.state==='pre'?'':esc(x.score??'')}</b></div>`};
   const when=s.state==='pre'?new Date(e.date).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':esc(s.shortDetail||s.detail||'');
   return `<a class="lg-g ${s.state||''}" href="#lg-${k}-g${esc(e.id)}">
     <div class="lg-gh"><span class="${s.state==='in'?'lg-live':''}">${s.state==='in'?'● ':''}${when}</span><span>${esc(bc)}</span></div>${t(a)}${t(h)}
@@ -98,7 +98,7 @@ async function standings(k,lg,el){
   el.innerHTML=`<div class="hb-mods">${groups.map(g=>{const rows=g.entries.slice().sort((a,b)=>cfg.asc?num(a,cfg.sort)-num(b,cfg.sort):num(b,cfg.sort)-num(a,cfg.sort)||num(b,'wins')-num(a,'wins'));
     return `<section class="hb-mod wide"><div class="hb-mh"><h2>${esc(g.name)}</h2><span>${rows.length} teams</span></div><div class="lg-tw"><table class="lg-t"><thead><tr><th>#</th><th>Team</th>${cfg.cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
     ${rows.map((en,i)=>{const tm=en.team||{},n=en.note;if(n?.description)notes.set(n.description,n.color);
-      return `<tr${n?.color?` style="box-shadow:inset 3px 0 0 ${esc(n.color)}"`:''}><td>${i+1}</td><td class="lg-tn">${tm.logos?.[0]?.href?`<img src="${esc(tm.logos[0].href)}" alt="" width="20" height="20" loading="lazy">`:''}<b>${esc(tm.shortDisplayName||tm.displayName)}</b></td>${cfg.cols.map(c=>{const s=sv(en,c[0]);return `<td>${esc(s?String(s.displayValue).replace(/, \d+ PTS$/,''):'–')}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div></section>`}).join('')}</div>
+      return `<tr${n?.color?` style="box-shadow:inset 3px 0 0 ${esc(n.color)}"`:''}><td>${i+1}</td><td class="lg-tn">${SJPic.chip(tm,18)}<b>${esc(tm.shortDisplayName||tm.displayName)}</b></td>${cfg.cols.map(c=>{const s=sv(en,c[0]);return `<td>${esc(s?String(s.displayValue).replace(/, \d+ PTS$/,''):'–')}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div></section>`}).join('')}</div>
     ${notes.size?`<p class="lg-key">${[...notes].map(([d,c])=>`<span><i style="background:${esc(c)}"></i>${esc(d)}</span>`).join('')}</p>`:''}
     ${lg.off?`<p class="hb-note">${esc(lg.off)}</p>`:''}`;
 }
@@ -111,7 +111,7 @@ async function rankings(k,lg,el,pick){
   el.innerHTML=`<div class="lg-sub">${R.map((r,i)=>`<button data-r="${i}" aria-current="${r===cur}">${esc(r.name)}</button>`).join('')}</div>
    <section class="hb-mod wide"><div class="hb-mh"><h2>${esc(cur.name)}</h2><span>${esc(cur.headline||cur.shortHeadline||'')}</span></div><div class="lg-tw"><table class="lg-t"><thead><tr><th>#</th><th>Team</th><th>Record</th><th>Move</th><th>Points</th><th>1st</th></tr></thead><tbody>
    ${cur.ranks.map(r=>{const tm=r.team||{},mv=(r.previous||0)&&r.current?r.previous-r.current:0;
-     return `<tr><td>${r.current}</td><td class="lg-tn">${tm.logos?.[0]?.href||tm.logo?`<img src="${esc(tm.logos?.[0]?.href||tm.logo)}" alt="" width="20" height="20" loading="lazy">`:''}<b>${esc(tm.location||tm.nickname||tm.name)}</b></td><td>${esc(r.recordSummary||'')}</td><td class="${mv>0?'up':mv<0?'dn':''}">${!r.previous?'New':mv>0?'▲'+mv:mv<0?'▼'+(-mv):'–'}</td><td>${r.points||'–'}</td><td>${r.firstPlaceVotes||''}</td></tr>`}).join('')}</tbody></table></div></section>
+     return `<tr><td>${r.current}</td><td class="lg-tn">${SJPic.chip(tm,18)}<b>${esc(tm.location||tm.nickname||tm.name)}</b></td><td>${esc(r.recordSummary||'')}</td><td class="${mv>0?'up':mv<0?'dn':''}">${!r.previous?'New':mv>0?'▲'+mv:mv<0?'▼'+(-mv):'–'}</td><td>${r.points||'–'}</td><td>${r.firstPlaceVotes||''}</td></tr>`}).join('')}</tbody></table></div></section>
    ${cur.others?.length?`<p class="hb-note">Also receiving votes: ${cur.others.slice(0,12).map(o=>esc((o.team?.location||o.team?.nickname||'')+' '+(o.points||''))).join(', ')}</p>`:''}`;
   el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>rankings(k,lg,el,+b.dataset.r));
 }
@@ -122,7 +122,7 @@ async function leaders(k,lg,el){
   if(!el.isConnected)return;const cats=j.leaders?.categories||[];
   const pick=lg.lead.map(n=>cats.find(c=>c.name===n)).filter(Boolean);const show=pick.length?pick:cats.slice(0,8);
   el.innerHTML=`<p class="hb-k">${esc(j.requestedSeason?.displayName||'')} ${esc(j.requestedSeason?.type?.name||j.leaders?.name||'')}</p><div class="lg-lds">${show.map(c=>`<section class="hb-mod"><div class="hb-mh"><h2>${esc(c.displayName)}</h2><span>${esc(c.abbreviation||'')}</span></div><ol class="lg-ld">${(c.leaders||[]).slice(0,10).map((x,i)=>{const a=x.athlete||{},tm=x.team?.abbreviation||'';
-    return `<li><span class="hb-cr">${i+1}</span>${a.headshot?.href?`<img src="${esc(a.headshot.href)}" alt="" width="34" height="34" loading="lazy">`:'<i></i>'}<span class="hb-ct"><b>${ext(a.links?.[0]?.href,esc(a.displayName))}</b><span>${esc(tm)}${a.position?.abbreviation?' · '+esc(a.position.abbreviation):''}</span></span><b class="lg-v">${esc(lv(x))}</b></li>`}).join('')}</ol></section>`).join('')}</div>
+    return `<li><span class="hb-cr">${i+1}</span>${SJPic.initials(a.displayName)}<span class="hb-ct"><b>${ext(a.links?.[0]?.href,esc(a.displayName))}</b><span>${esc(tm)}${a.position?.abbreviation?' · '+esc(a.position.abbreviation):''}</span></span><b class="lg-v">${esc(lv(x))}</b></li>`}).join('')}</ol></section>`).join('')}</div>
    ${lg.off?`<p class="hb-note">${esc(lg.off)}</p>`:''}`;
 }
 
@@ -149,12 +149,12 @@ function inj(i,team){return `<div class="lg-ir"><span class="lg-st ${stCls(i.st)
 /* ---------- news ---------- */
 async function news(k,lg,el){
   const j=await J(`${B}${lg.p}/news?limit=24`,3e5);if(!el.isConnected)return;const a=j.articles||[];
-  el.innerHTML=a.length?`<div class="lg-news">${a.map(x=>`<a href="${esc(x.links?.web?.href||'#')}" target="_blank" rel="noopener">${x.images?.[0]?.url?`<img src="${esc(x.images[0].url)}" alt="" loading="lazy">`:''}<span><b>${esc(x.headline)}</b><span>${esc(x.description||'')}</span><small>${x.published?esc(ago(x.published)):''}${x.byline?' · '+esc(x.byline):''}</small></span></a>`).join('')}</div>`:'<p class="hb-none">No headlines right now.</p>';
+  el.innerHTML=a.length?`<div class="lg-news">${a.map(x=>`<a href="${esc(x.links?.web?.href||'#')}" target="_blank" rel="noopener"><span><b>${esc(x.headline)}</b><span>${esc(x.description||'')}</span><small>${x.published?esc(ago(x.published)):''}${x.byline?' · '+esc(x.byline):''}</small></span></a>`).join('')}</div>`:'<p class="hb-none">No headlines right now.</p>';
 }
 
 /* ---------- event sports: golf, UFC, F1, NASCAR ---------- */
 const evPick=j=>{const ev=j.events||[];return ev.find(e=>e.status?.type?.state==='in')||ev.find(e=>e.status?.type?.state==='pre')||ev[ev.length-1]};
-const flag=a=>a?.flag?.href?`<img class="lg-fl" src="${esc(a.flag.href)}" alt="${esc(a.flag.alt||'')}" width="18" height="12" loading="lazy">`:'';
+const flag=a=>a?.flag?.alt?`<span class="fctry">${esc(a.flag.alt)}</span>`:'';
 function nextUp(j){const cal=j.leagues?.[0]?.calendar||[];const n=cal.find(c=>Date.parse(c.startDate||c.endDate)>Date.now());
   return n?`<p class="lg-next">Next up: <b>${esc(n.label||'')}</b>, ${esc(new Date(n.startDate).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))}</p>`:''}
 async function evPage(k,lg,el,quiet){
@@ -191,11 +191,11 @@ async function gamePage(k,lg,id,quiet){
   if(!el?.isConnected)return;
   const comp=d.header?.competitions?.[0]||{},s=comp.status?.type||{},cs=comp.competitors||[];
   const A=cs.find(c=>c.homeAway==='away')||cs[0]||{},H=cs.find(c=>c.homeAway==='home')||cs[1]||{};
-  const T=c=>c.team||{},logo=t=>t.logos?.[0]?.href||t.logo||'';
+  const T=c=>c.team||{};
   const ab={};cs.forEach(c=>ab[T(c).id]=T(c).abbreviation);
   const per=Math.max((A.linescores||[]).length,(H.linescores||[]).length);
   const live=s.state==='in';
-  const side=c=>`<div class="lg-gs ${s.state==='post'&&c.winner?'w':''}">${logo(T(c))?`<img src="${esc(logo(T(c)))}" alt="" width="56" height="56">`:''}<span>${esc(T(c).displayName||T(c).abbreviation||'')}<small>${esc(c.record?.[0]?.summary||c.record?.[0]?.displayValue||'')}</small></span><b>${s.state==='pre'?'':esc(c.score??'')}</b></div>`;
+  const side=c=>`<div class="lg-gs ${s.state==='post'&&c.winner?'w':''}">${SJPic.chip(T(c),56)}<span>${esc(T(c).displayName||T(c).abbreviation||'')}<small>${esc(c.record?.[0]?.summary||c.record?.[0]?.displayValue||'')}</small></span><b>${s.state==='pre'?'':esc(c.score??'')}</b></div>`;
   const pc=d.pickcenter?.[0];
   el.innerHTML=`<div class="lg-ghd">${side(A)}<div class="lg-gmid"><span class="${live?'lg-live':''}">${live?'● ':''}${esc(s.state==='pre'?new Date(comp.date).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' ET':s.shortDetail||s.detail||'')}</span>${pc?.details?`<small>${esc(pc.details)}${pc.overUnder?' · O/U '+esc(pc.overUnder):''}</small>`:''}</div>${side(H)}</div>
     ${per?`<div class="lg-tw"><table class="lg-t lg-ls"><thead><tr><th>Team</th>${Array.from({length:per},(_,i)=>`<th>${i+1}</th>`).join('')}<th>T</th></tr></thead><tbody>${[A,H].map(c=>`<tr><td><b>${esc(T(c).abbreviation||'')}</b></td>${Array.from({length:per},(_,i)=>`<td>${esc(c.linescores?.[i]?.displayValue??'')}</td>`).join('')}<td><b>${esc(c.score??'')}</b></td></tr>`).join('')}</tbody></table></div>`:''}`;

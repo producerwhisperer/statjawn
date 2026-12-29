@@ -107,7 +107,7 @@ async function home(M){
   (C.loadNBA?C.loadNBA():Promise.reject()).then(()=>{const g=C.S.nba?.slate?.games||[];const el=$('#hbNba');if(el&&g.length)el.innerHTML=row('#nba','NBA tonight',g.slice(0,3).map(x=>esc(x.away+' @ '+x.home)).join(' · ')+(g.length>3?' and more':''),g.length,g.length===1?'game':'games')}).catch(()=>0);
   // music
   const mu=itunes('topsongs',100).then(s=>{const el=$('#hbMu');if(!el)return;
-    el.innerHTML=s.slice(0,3).map(x=>row('#music',`#${x.rank}`,`${esc(x.name)} <span class="sub">${esc(x.artist)}</span>`,'','',0,x.img)).join('');
+    el.innerHTML=s.slice(0,3).map(x=>row('#music',`#${x.rank}`,`${esc(x.name)} <span class="sub">${esc(x.artist)}</span>`,'','',0)).join('');
     cands.push({k:'music',big:'#1',unit:'',txt:`<b>${esc(s[0].name)}</b> by ${esc(s[0].artist)} is the top-selling song on iTunes in the US right now.`,src:'iTunes Store top songs, US',href:'#music',go:'See the full chart',w:1});
     const old=s.slice(0,40).filter(x=>x.date).map(x=>({x,y:+x.date.slice(0,4)})).sort((a,b)=>a.y-b.y)[0];const yr=new Date().getFullYear();
     if(old&&yr-old.y>=20)cands.push({k:'music',big:String(yr-old.y),unit:'years old',txt:`<b>${esc(old.x.name)}</b> by ${esc(old.x.artist)} came out in ${old.y} and sits at #${old.x.rank} on the iTunes chart today.`,src:'iTunes Store top songs, US',href:'#music',go:'See the full chart',w:2});
@@ -143,7 +143,7 @@ async function music(M){
   const tab=MTABS.find(t=>t[0]===LS.get('mtab','all'))||MTABS[0];
   M.innerHTML=`<div class="hb nofold" style="--sc:${SEC.music.c}">${head('music','Music','The top-selling songs and albums in America on the iTunes Store, loaded live. Moves are counted from your last visit.')}
     <div class="hb-tabs" role="tablist">${MTABS.map(t=>`<button role="tab" aria-selected="${t===tab}" data-mt="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
-    <div class="hb-facts" id="muFacts">${skel(3)}</div><div id="muList">${skel(8)}</div>
+    <div class="hb-facts" id="muFacts">${skel(3)}</div><a class="apb" href="https://music.apple.com/us/new/top-charts" target="_blank" rel="noopener"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us" alt="Listen on Apple Music"></a><div id="muList">${skel(8)}</div>
     <p class="hb-note">Source: iTunes Store charts (US), which rank by purchases. Streaming charts like Spotify and Billboard need paid access, so they aren't here yet.</p></div>`;
   M.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{LS.set('mtab',b.dataset.mt);music(M)});
   let s;try{s=await itunes(tab[2],tab[3],tab[4])}catch(e){$('#muFacts').innerHTML='';$('#muList').innerHTML=offline('music');return}
@@ -179,7 +179,7 @@ async function culture(M){
   wiki().then(r=>{const el=$('#cuWiki');if(!el)return;const a=r.a.slice(0,15),mx=a[0]?.v||1;
     $('#cuWd').textContent=r.d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
     el.innerHTML=`<ol class="hb-bars">${a.map((x,i)=>`<li><span class="hb-cr">${i+1}</span><span class="hb-bt">${ext(wkURL(x.slug),esc(x.t))}<i style="width:${(100*x.v/mx).toFixed(1)}%"></i></span><b>${x.v.toLocaleString()}</b></li>`).join('')}</ol>`}).catch(()=>{const el=$('#cuWiki');if(el)el.innerHTML=offline('culture')});
-  const it=(id,kind)=>itunes(kind,10).then(s=>{const el=$(id);if(el)el.innerHTML=`<ol class="hb-chart sm">${s.map(x=>`<li><span class="hb-cr">${x.rank}</span><img src="${esc(x.img)}" alt="" loading="lazy" width="40" height="40"><span class="hb-ct"><b>${ext(x.url,esc(x.name))}</b><span>${esc(x.genre)}${x.date?' · '+esc(x.date.slice(0,4)):''}</span></span></li>`).join('')}</ol>`}).catch(()=>{const el=$(id);if(el)el.innerHTML=offline('culture')});
+  const it=(id,kind)=>itunes(kind,10).then(s=>{const el=$(id);if(el)el.innerHTML=`<ol class="hb-chart sm">${s.map(x=>`<li><span class="hb-cr">${x.rank}</span><span class="hb-ct"><b>${ext(x.url,esc(x.name))}</b><span>${esc(x.genre)}${x.date?' · '+esc(x.date.slice(0,4)):''}</span></span></li>`).join('')}</ol>`}).catch(()=>{const el=$(id);if(el)el.innerHTML=offline('culture')});
   it('#cuMov','topmovies');it('#cuTv','toptvseasons');
   tvTonight().then(a=>{const el=$('#cuNow');if(!el)return;const pr=a.filter(x=>x.prem).length;
     $('#cuPt').textContent=`${a.length} shows · ${pr} premiere${pr===1?'':'s'}`;
@@ -210,7 +210,7 @@ async function markets(M,quiet){
   clearTimeout(mkTimer);mkTimer=setTimeout(()=>{if(location.hash==='#markets'&&!document.hidden)markets(M,true)},12e4);
 }
 function card(e){const rows=e.rows.slice(0,e.multi?4:2);
-  return `<article class="hb-ev"><header>${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" width="40" height="40">`:''}<div><h3>${ext(pmURL(e),esc(e.title))}</h3><span>${K(e.vol)} traded today${e.end?' · ends '+esc(new Date(e.end).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})):''}</span></div></header>
+  return `<article class="hb-ev"><header><div><h3>${ext(pmURL(e),esc(e.title))}</h3><span>${K(e.vol)} traded today${e.end?' · ends '+esc(new Date(e.end).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})):''}</span></div></header>
     ${rows.map(r=>`<div class="hb-or"><span class="hb-ol">${esc(r.label)}</span><span class="hb-ob"><i style="width:${Math.max(1,r.p*100).toFixed(1)}%"></i></span><b>${pc(r.p)}</b>${r.d!=null&&Math.abs(r.d)>=.01?`<span class="hb-mv ${r.d>0?'up':'dn'}">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d*100))}</span>`:'<span class="hb-mv"></span>'}${callBtn(e,r)}</div>`).join('')}
     ${e.rows.length>rows.length?`<p class="hb-sub2">${ext(pmURL(e),`${e.rows.length-rows.length} more outcomes`)}</p>`:''}</article>`}
 function callBtn(e,r){const on=calls().some(c=>c.mid===r.mid&&c.i===r.i);
@@ -301,7 +301,7 @@ const css=`
 .hb-chart{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .hb-chart li{display:grid;grid-template-columns:34px 40px 48px minmax(0,1fr) 130px 46px;gap:12px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}
 .hb-chart li:first-child{border-top:0}
-.hb-chart img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}
+.hb-chart.sm li{grid-template-columns:28px minmax(0,1fr)!important}.hb-chart img{width:48px;height:48px;border-radius:6px;object-fit:cover;background:var(--panel2)}
 .hb-cr{font-weight:700;font-size:20px;text-align:right;font-variant-numeric:tabular-nums}
 .hb-ct{min-width:0;display:flex;flex-direction:column}.hb-ct b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb-ct b a{color:var(--ink)}
 .hb-ct span{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -150,7 +150,7 @@ async function home(M){
     el('hxOdds').innerHTML=`<h3>Where we disagree with the odds</h3><p class="pn-s">NFL Week ${sw}. Hollow is the odds, solid is our line.</p>${ds.map(p=>{const g=bg[p.game],a=+x(g.spread),b=+x(g.m_spread);return `<a class="od" href="#week-bets"><span><b>${esc(p.pick)}</b><small>${esc(p.game.replace('@',' at '))}</small></span><span class="od-t" aria-hidden="true"><i class="ze"></i><i class="ln" style="left:${Math.min(a,b)}%;width:${Math.abs(a-b)}%"></i><i class="o" style="left:${a}%"></i><i class="u" style="left:${b}%"></i></span><small class="od-w">Odds ${by(g,g.spread)}. Us ${by(g,g.m_spread)}.</small></a>`}).join('')}`}else el('hxOdds').remove();
   const wk=(calls?.weeks||[]).filter(x=>x.graded&&x.bets_summary?.bet);
   if(wk.length){const T=f=>sum(wk.map(f)),W=T(x=>x.bets_summary.bet.w),Lo=T(x=>x.bets_summary.bet.l),Pu=T(x=>x.bets_summary.bet.p),ts=T(x=>x.bets_summary.td.scored),tnn=T(x=>x.bets_summary.td.n);
-    el('hxRec').innerHTML=`<h3>Our record, misses included</h3><div class="rc"><b>${W}-${Lo}${Pu?'-'+Pu:''}</b><span>on top NFL bets, picked before kickoff. ${wk.length} weeks is a small sample.</span></div><div class="rc-g">${wk.map(x=>{const b=x.bets_summary.bet;return `<div><span role="img" aria-label="Week ${x.week}: ${b.w} wins, ${b.l} losses${b.p?', '+b.p+' push':''}">${'<i class="w"></i>'.repeat(b.w)}${'<i class="l"></i>'.repeat(b.l)}${'<i></i>'.repeat(b.p)}</span><small>Week ${x.week}</small></div>`}).join('')}</div><p class="pn-s">Touchdown picks: ${ts} of ${tnn} scored. <a href="#research-calls">See every call</a></p>${wk.some(x=>x.season===2026&&x.week<17)?'<p class="lvc">Weeks 13 to 16 leave out Thursday, Christmas Day and some Saturday games. Those picks weren’t saved.</p>':''}`}else el('hxRec').remove();
+    el('hxRec').innerHTML=`<h3>Our record, misses included</h3><div class="rc"><b>${W} of ${W+Lo}</b><span>top NFL bets were right${Pu?`, plus ${Pu} tie${Pu>1?'s':''}`:''}. ${wk.length} weeks is a small sample.</span></div><div class="rc-w">${wk.map(x=>{const b=x.bets_summary.bet;return `<div><small>Week ${x.week}</small><span role="img" aria-label="${b.w} right, ${b.l} wrong${b.p?', '+b.p+' tied':''}">${'<i class="w">✓</i>'.repeat(b.w)}${'<i class="l">✕</i>'.repeat(b.l)}${'<i>=</i>'.repeat(b.p)}</span></div>`}).join('')}</div><p class="pn-s"><a href="#record">See what we said and what happened</a></p>${wk.some(x=>x.season===2026&&x.week<17)?'<p class="lvc">Weeks 13 to 16 leave out Thursday, Christmas Day and some Saturday games. Those picks weren’t saved.</p>':''}`}else el('hxRec').remove();
 
   /* ---------- storylines ---------- */
   if(mood){const live=t=>mood.games.some(g=>(g.a===t||g.h===t)&&et(g.date,g.time)>now),U={rec:['catch','catches'],ry:['rushing yard','rushing yards'],recy:['receiving yard','receiving yards'],scr:['yard','yards'],rectd:['TD catch','TD catches'],rtd:['rushing TD','rushing TDs'],ttd:['touchdown','touchdowns'],py:['passing yard','passing yards']},seen=new Set();
@@ -343,6 +343,33 @@ function card(e){const rows=e.rows.slice(0,e.multi?4:2);
   return `<article class="hb-ev"><header><div><h3>${ext(pmURL(e),esc(e.title))}</h3><span>$${K(e.vol)} traded today${e.end?', ends '+esc(new Date(e.end).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})):''}</span></div></header>
     ${rows.map(r=>`<div class="oc"><span class="oc-b" style="--w:${Math.max(1.5,r.p*100).toFixed(1)}%"><span>${esc(r.label)}</span><b>${pc(r.p)}</b></span>${callBtn(e,r)}</div>`).join('')}
     ${e.rows.length>rows.length?`<p class="hb-sub2">${ext(pmURL(e),`${e.rows.length-rows.length} more outcomes`)}</p>`:''}</article>`}
+
+/* ---------- our record: what we said, what happened ---------- */
+let recT;
+async function record(M){
+  let ix;try{ix=await J('calls/index.json')}catch(e){M.innerHTML=page('sports','Our record','Every top NFL bet, saved before kickoff, next to what happened.','','<p class="pn-s">Couldn’t load the record right now. Try a refresh.</p>');return}
+  const wk=(ix.weeks||[]).filter(x=>x.graded&&x.bets_summary?.bet).sort((a,b)=>b.season-a.season||b.week-a.week);
+  const T=(k,f)=>sum(wk.map(x=>x.bets_summary[k]?.[f]||0)),W=T('bet','w'),L=T('bet','l'),P=T('bet','p'),ts=T('td','scored'),tn=T('td','n'),te=T('td','expected');
+  const nm=t=>tnm('nfl',t),two=g=>g.split('@');
+  M.innerHTML=page('sports','Our record','Every top NFL bet, saved before kickoff, next to what really happened.',
+    `<div class="rcd-h"><div><b>${W}</b><span>right</span></div><div><b>${L}</b><span>wrong</span></div>${P?`<div><b>${P}</b><span>${P>1?'ties':'tie'}</span></div>`:''}</div><div class="rcd-b" role="img" aria-label="${W} right, ${L} wrong, ${P} tied"><i style="flex:${W}"></i>${P?`<i class="t" style="flex:${P}"></i>`:''}<i class="l" style="flex:${L}"></i></div>`,
+    `<div id="rkM">${sk(420)}</div>${sx('sports','The fine print','','',`<ul class="rcd-n"><li>${W} of ${W+L} is ${Math.round(100*W/(W+L))}%. At normal odds you need about 52% to break even, and ${wk.length} weeks is too few to prove anything.</li>${wk.some(x=>x.season===2026&&x.week<17)?'<li>Weeks 13 to 16 leave out Thursday, Christmas Day and some Saturday games. Those picks weren’t saved.</li>':''}<li>These are our top bets. Smaller leans went ${T('lean','w')}-${T('lean','l')}${T('lean','p')?'-'+T('lean','p'):''}, and games flagged only for a big gap with the odds went ${T('gap','w')}-${T('gap','l')}${T('gap','p')?'-'+T('gap','p'):''}.</li><li>Want every table? <a href="#research-calls">Open the full research tracker</a>.</li></ul>`)}`);
+  const say=p=>{const l=+p.line;if(p.kind==='total')return p.side==='over'?`${Math.floor(l)+1} or more total points`:`${Math.ceil(l)-1} or fewer total points`;const n=nm(p.team);if(l<0){const k=Math.floor(-l)+1;return k===1?`${n} win`:`${n} win by ${k} or more`}const k=Math.ceil(l)-1;return k>0?`${n} win, or lose by ${k} or less`:`${n} win`};
+  const read=p=>{const m=String(p.score||'').match(/(\d+)\D+?(\d+)\s*$/);if(!m||!p.res)return null;const[a,h]=two(p.game),A=+m[1],H=+m[2],l=+p.line;let d,hap;
+    if(p.kind==='total'){d=(A+H-l)*(p.side==='over'?1:-1);hap=`${A+H} total points`}else{const me=p.team===h?H:A,op=p.team===h?A:H;d=me-op+l;hap=me===op?`${nm(p.team)} tied`:`${nm(p.team)} ${me>op?'won':'lost'} by ${Math.abs(me-op)}`}
+    return {d,hap,fin:`${nm(a)} ${A}, ${nm(h)} ${H}`}};
+  const row=p=>{const r=read(p);if(!r)return '';const n=Math.abs(r.d),v=p.res==='win'?'w':p.res==='loss'?'l':'t',pt=n%1?n.toFixed(1):n,w=Math.min(50,Math.max(1.5,50*n/28));
+    return `<li class="rcd ${v}"><i class="rcd-i" aria-hidden="true">${v==='w'?'✓':v==='l'?'✕':'='}</i><div class="rcd-t"><small>${two(p.game).map(nm).join(' at ')}</small><p><span>We said</span><b>${say(p)}</b></p><p><span>Happened</span><b>${r.hap}</b></p><small>Final: ${r.fin}</small></div><div class="rcd-c" role="img" aria-label="${v==='t'?'Tie, landed right on the number':(v==='w'?'Right':'Wrong')+' by '+pt+' points'}"><span class="rcd-l"><i style="width:${v==='t'?0:w}%"></i></span><b>${v==='t'?'Tie':(v==='w'?'Right':'Wrong')+' by '+pt}</b></div></li>`};
+  const show=async k=>{const E=$('#rkM');if(!E)return;const list=k==='all'?wk:wk.filter(x=>x.season+'-'+x.week===k);
+    const D=(await Promise.all(list.map(x=>J('calls/'+x.file).then(c=>({x,c}),()=>null)))).filter(Boolean);if(!E.isConnected)return;
+    const bets=D.flatMap(({c})=>(c.grades?.bets?.picks||[]).filter(p=>p.tier==='bet')).map(p=>({p,d:read(p)?.d??-99})).sort((a,b)=>b.d-a.d).map(o=>o.p),td=D.flatMap(({x,c})=>(c.grades?.bets?.td||[]).filter(p=>p.act!=null).map(p=>({...p,wk:x.week}))).sort((a,b)=>b.p_td-a.p_td);
+    const c=r=>bets.filter(p=>p.res===r).length,cw=c('win'),cl=c('loss'),cp=c('push'),name=k==='all'?`All ${wk.length} weeks`:'Week '+list[0]?.week;
+    E.innerHTML=`${tabs('Week',[...wk.map(x=>[x.season+'-'+x.week,'Week '+x.week]),['all','All weeks']],k)}
+     ${sx('sports',`${name}: ${cw} right, ${cl} wrong${cp?`, ${cp} tie${cp>1?'s':''}`:''}`,'','',`<div class="pn rcd-p"><p class="rcd-k" aria-hidden="true"><span></span><span>Points we were wrong by</span><span>Points we were right by</span></p><ul class="rcd-u">${bets.map(row).join('')}</ul></div>`)}
+     ${td.length?sx('sports',`Touchdown picks: ${td.filter(p=>p.scored).length} of ${td.length} scored`,'','',`<div class="pn"><p class="pn-s">Players we gave the best chance to score. The bar is the chance we gave him. ${k==='all'?`Our chances added up to about ${Math.round(te)}, and ${ts} scored.`:''}</p><div class="rcd-d">${td.map(p=>`<div class="${p.scored?'w':'l'}"><i class="rcd-i" aria-hidden="true">${p.scored?'✓':'✕'}</i><span><b>${esc(p.name)}</b><small>${nm(p.team)}${k==='all'?', Week '+p.wk:''}</small></span><span class="rcd-q"><i style="width:${p.p_td*100}%"></i></span><em>${Math.round(p.p_td*100)}%</em><strong>${p.scored?(p.act>1?p.act+' touchdowns':'Scored'):'No touchdown'}</strong></div>`).join('')}</div></div>`):''}`;
+    recT=k;onTabs(E,show)};
+  if(wk.length)await show(recT&&(recT==='all'||wk.some(x=>x.season+'-'+x.week===recT))?recT:wk[0].season+'-'+wk[0].week);else $('#rkM').innerHTML='<p class="pn-s">The first graded week shows here on Tuesday.</p>';
+}
 function callBtn(e,r){const on=calls().some(c=>c.mid===r.mid&&c.i===r.i);
   const d={mid:r.mid,i:r.i,label:e.multi?(e.title+': '+r.label):(r.label+': '+e.title),title:e.title,slug:e.slug,p0:r.p};
   return `<button class="hb-cb${on?' on':''}" data-call='${esc(JSON.stringify(d))}' aria-pressed="${on}">${on?'Called':'Call it'}</button>`}
@@ -367,8 +394,8 @@ async function renderCalls(){
 }
 
 /* ---------- entry ---------- */
-H.isHub=h=>h===''||h==='home'||h==='sports'||h==='music'||h==='culture'||h==='markets';
-H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);clearTimeout(spT);if(h==='sports')return sports(M);
+H.isHub=h=>h===''||h==='home'||h==='record'||h==='sports'||h==='music'||h==='culture'||h==='markets';
+H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);clearTimeout(spT);if(h==='sports')return sports(M);if(h==='record')return record(M);
   if(h==='music')return music(M);if(h==='culture')return culture(M);if(h==='markets')return markets(M);return home(M)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&location.hash==='#markets'&&$('#mkList'))markets($('#main'),true)});
 

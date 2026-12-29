@@ -40,16 +40,17 @@ async function wiki(){
 async function tvTonight(){
   const a=await J('https://api.tvmaze.com/schedule?country=US&date='+etDate(),36e5);const seen=new Set();
   return a.filter(e=>e.airtime>='20:00'&&e.airtime<'23:00'&&e.show?.network&&!/News|Talk Show|Sports/.test(e.show.type||'')).filter(e=>!seen.has(e.show.id)&&seen.add(e.show.id))
-    .map(e=>({t:e.airtime,show:e.show.name,net:e.show.network.name,s:e.season,ep:e.number,name:e.name,prem:e.number===1,url:e.show.url}));
+    .map(e=>({t:e.airtime,show:e.show.name,net:e.show.network.name,s:e.season,ep:e.number,name:e.name,prem:e.number===1,r:e.runtime,url:e.show.url}));
 }
 const PM='https://gamma-api.polymarket.com/events?active=true&closed=false&archived=false&order=volume24hr&ascending=false&limit=';
 const TAGS=[['politics','Politics'],['economy','Economy'],['pop-culture','Pop culture'],['tech','Tech'],['world','World']];
 const P=s=>{try{return JSON.parse(s||'[]').map(Number)}catch(e){return []}};
+const TK=m=>{try{return JSON.parse(m.clobTokenIds||'[]')}catch(e){return []}};
 function evt(e){
   const ms=(e.markets||[]).filter(m=>m.active&&!m.closed&&!m.archived);let rows=[];
-  if(ms.length>1)rows=ms.map(m=>({mid:m.id,i:0,label:m.groupItemTitle||m.question,p:P(m.outcomePrices)[0],d:m.oneDayPriceChange,w:m.oneWeekPriceChange,q:m.question})).filter(r=>r.p>=.005).sort((a,b)=>b.p-a.p);
+  if(ms.length>1)rows=ms.map(m=>({mid:m.id,i:0,tok:TK(m)[0],label:m.groupItemTitle||m.question,p:P(m.outcomePrices)[0],d:m.oneDayPriceChange,w:m.oneWeekPriceChange,q:m.question})).filter(r=>r.p>=.005).sort((a,b)=>b.p-a.p);
   else if(ms[0]){const m=ms[0],o=(()=>{try{return JSON.parse(m.outcomes||'[]')}catch(x){return []}})(),pr=P(m.outcomePrices);
-    rows=o.map((x,i)=>({mid:m.id,i,label:x,p:pr[i],d:m.oneDayPriceChange==null?null:i?-m.oneDayPriceChange:m.oneDayPriceChange,w:m.oneWeekPriceChange==null?null:i?-m.oneWeekPriceChange:m.oneWeekPriceChange,q:m.question}))}
+    rows=o.map((x,i)=>({mid:m.id,i,tok:TK(m)[i],label:x,p:pr[i],d:m.oneDayPriceChange==null?null:i?-m.oneDayPriceChange:m.oneDayPriceChange,w:m.oneWeekPriceChange==null?null:i?-m.oneWeekPriceChange:m.oneWeekPriceChange,q:m.question}))}
   return {id:e.id,title:e.title,slug:e.slug,end:e.endDate,vol:e.volume24hr||0,img:e.image||'',rows,multi:ms.length>1};
 }
 const pmTag=tag=>J(PM+'14&tag_slug='+tag,12e4).then(a=>a.map(evt).filter(e=>e.rows.length));
@@ -76,7 +77,7 @@ const skel=n=>Array.from({length:n},()=>'<div class="hb-sk"></div>').join('');
 /* ---------- home ---------- */
 async function home(M){
   const S=C.S,w=S.week||{},sw=S.meta?.current?.slate_week,WEB=C.WEB,now=Date.now();
-  const TN={nfl:{ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',KC:'Chiefs',LA:'Rams',LAR:'Rams',LAC:'Chargers',LV:'Raiders',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SEA:'Seahawks',SF:'49ers',TB:'Buccaneers',TEN:'Titans',WAS:'Commanders'},nba:{ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GS:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NO:'Pelicans',NY:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SA:'Spurs',SAC:'Kings',TOR:'Raptors',UTAH:'Jazz',WSH:'Wizards'}};
+  const TN=TEAMN;
   const nm=(sp,t)=>esc(TN[sp][t]||t),t12=t=>{const[h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')},pct=v=>v>.99?'99%+':v<.01?'<1%':Math.round(v*100)+'%',sum=a=>a.reduce((x,y)=>x+y,0);
   const js=(src,g)=>window[g]?Promise.resolve():new Promise((r,x)=>{const e=document.createElement('script');e.src=src;e.onload=r;e.onerror=x;document.head.appendChild(e)});
   const sx=(k,t,href,go,body,c)=>`<section class="sx" style="--sc:${c||SEC[k].c}"><header class="sx-h"><h2>${t}</h2><i></i>${href?`<a href="${href}">${go}</a>`:''}</header>${body}</section>`,sk='<div class="hx-sk"></div>';
@@ -185,81 +186,159 @@ async function home(M){
 function tile(k,n,sub,id){const s=SEC[k];return `<section class="hb-tile" style="--sc:${s.c}"><a class="hb-th" href="${s.h}"><h2>${n}</h2><span>${sub}</span></a><div class="hb-tb" id="${id}">${skel(3)}</div><a class="hb-more" href="${s.h}">Open ${n}</a></section>`}
 function row(href,k,v,n,ns,soft,img,dir){return `<a class="hb-r${soft?' soft':''}" href="${href}">${img?`<img src="${esc(img)}" alt="" loading="lazy" width="36" height="36">`:`<span class="hb-rk${dir?' '+dir:''}">${k}</span>`}<span class="hb-rv">${img?`<b class="hb-rn">${k}</b> `:''}${v}</span>${n!==''&&n!=null?`<span class="hb-rn2">${n}<small>${ns}</small></span>`:''}</a>`}
 
-/* ---------- music ---------- */
-const MTABS=[['all','All genres','topsongs',100,0],['hiphop','Hip-hop/Rap','topsongs',100,18],['rnb','R&B/Soul','topsongs',100,15],['pop','Pop','topsongs',100,14],['country','Country','topsongs',100,6],['albums','Albums','topalbums',100,0]];
-async function music(M){
-  const tab=MTABS.find(t=>t[0]===LS.get('mtab','all'))||MTABS[0];
-  M.innerHTML=`<div class="hb nofold" style="--sc:${SEC.music.c}">${head('music','Music','The top-selling songs and albums in America on the iTunes Store, loaded live. Moves are counted from your last visit.')}
-    <div class="hb-tabs" role="tablist">${MTABS.map(t=>`<button role="tab" aria-selected="${t===tab}" data-mt="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
-    <div class="hb-facts" id="muFacts">${skel(3)}</div><a class="apb" href="https://music.apple.com/us/new/top-charts" target="_blank" rel="noopener"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us" alt="Listen on Apple Music"></a><div id="muList">${skel(8)}</div>
-    <p class="hb-note">Source: iTunes Store charts (US), which rank by purchases. Streaming charts like Spotify and Billboard need paid access, so they aren't here yet.</p></div>`;
-  M.querySelectorAll('[data-mt]').forEach(b=>b.onclick=()=>{LS.set('mtab',b.dataset.mt);music(M)});
-  let s;try{s=await itunes(tab[2],tab[3],tab[4])}catch(e){$('#muFacts').innerHTML='';$('#muList').innerHTML=offline('music');return}
-  if(!$('#muList'))return;
-  const key='msnap_'+tab[0],snap=LS.get(key,null),now=Date.now();
-  const prev=snap&&now-snap.t>=36e5?snap:null;
-  if(!snap||now-snap.t>12*36e5)LS.set(key,{t:now,r:Object.fromEntries(s.map(x=>[x.id,x.rank])),prev:snap?.r?{t:snap.t,r:snap.r}:null});
-  const base=prev||(snap?.prev||null);
-  const mv=x=>{if(!base)return '<span class="hb-mv"></span>';const r=base.r[x.id];if(r==null)return '<span class="hb-mv new">New</span>';const d=r-x.rank;return d>0?`<span class="hb-mv up">▲${d}</span>`:d<0?`<span class="hb-mv dn">▼${-d}</span>`:'<span class="hb-mv">–</span>'};
-  const prim=a=>a.split(/,| & | feat\.? | x /i)[0].trim();
-  const cnt={};s.forEach(x=>{const a=prim(x.artist);cnt[a]=(cnt[a]||0)+1});const topA=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
-  const yrs=s.filter(x=>x.date).map(x=>({x,y:+x.date.slice(0,4)})).sort((a,b)=>a.y-b.y);
-  const fresh=s.filter(x=>x.date&&now-Date.parse(x.date)<30*864e5).length;
-  const unit=tab[2]==='topalbums'?'albums':'songs';
-  $('#muFacts').innerHTML=[
-    topA&&topA[1]>1?fact(topA[1],`${unit} on the chart by ${esc(topA[0])}, the most of anyone`):'',
-    yrs[0]?fact(yrs[0].y,`oldest release on the chart: ${esc(yrs[0].x.name)}, at #${yrs[0].x.rank}`):'',
-    fact(fresh,`of these ${s.length} ${unit} came out in the last 30 days`)].join('');
-  $('#muList').innerHTML=`<ol class="hb-chart">${s.map(x=>`<li><span class="hb-cr">${x.rank}</span>${mv(x)}<img src="${esc(x.img)}" alt="" loading="lazy" width="48" height="48"><span class="hb-ct"><b>${ext(x.url,esc(x.name))}</b><span>${esc(x.artist)}</span></span><span class="hb-cg">${esc(x.genre)}</span><span class="hb-cy">${esc(x.date.slice(0,4))}</span></li>`).join('')}</ol>
-    ${base?`<p class="hb-note">Moves compared with the chart ${esc(ago(base.t))}.</p>`:`<p class="hb-note">Come back later and each ${unit==='songs'?'song':'album'} will show how far it moved since this visit.</p>`}`;
+const TEAMN={nfl:{ARI:'Cardinals',ATL:'Falcons',BAL:'Ravens',BUF:'Bills',CAR:'Panthers',CHI:'Bears',CIN:'Bengals',CLE:'Browns',DAL:'Cowboys',DEN:'Broncos',DET:'Lions',GB:'Packers',HOU:'Texans',IND:'Colts',JAX:'Jaguars',KC:'Chiefs',LA:'Rams',LAR:'Rams',LAC:'Chargers',LV:'Raiders',MIA:'Dolphins',MIN:'Vikings',NE:'Patriots',NO:'Saints',NYG:'Giants',NYJ:'Jets',PHI:'Eagles',PIT:'Steelers',SEA:'Seahawks',SF:'49ers',TB:'Buccaneers',TEN:'Titans',WAS:'Commanders'},nba:{ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CLE:'Cavaliers',DAL:'Mavericks',DEN:'Nuggets',DET:'Pistons',GS:'Warriors',HOU:'Rockets',IND:'Pacers',LAC:'Clippers',LAL:'Lakers',MEM:'Grizzlies',MIA:'Heat',MIL:'Bucks',MIN:'Timberwolves',NO:'Pelicans',NY:'Knicks',OKC:'Thunder',ORL:'Magic',PHI:'76ers',PHX:'Suns',POR:'Trail Blazers',SA:'Spurs',SAC:'Kings',TOR:'Raptors',UTAH:'Jazz',WSH:'Wizards'}};
+
+/* ---------- shared by the four topic pages ---------- */
+const tnm=(sp,t)=>esc(TEAMN[sp][t]||t),t12=t=>{const[h,m]=t.split(':').map(Number);return ((h+11)%12+1)+':'+String(m).padStart(2,'0')},pct=v=>v>.99?'99%+':v<.01?'<1%':Math.round(v*100)+'%',sum=a=>a.reduce((x,y)=>x+y,0);
+const sx=(k,t,href,go,body)=>`<section class="sx" style="--sc:${SEC[k].c}"><header class="sx-h"><h2>${t}</h2><i></i>${href?`<a href="${href}">${go}</a>`:''}</header>${body}</section>`,sk=(h=220)=>`<div class="hx-sk" style="height:${h}px"></div>`;
+const area=(v,h,c='var(--sc)')=>{const m=Math.max(...v)||1,n=v.length,p=v.map((y,i)=>`${(100*i/(n-1)).toFixed(2)} ${(h-(h-3)*y/m).toFixed(2)}`);return `<svg viewBox="0 0 100 ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="M0 ${h}L${p.join('L')}L100 ${h}Z" fill="${c}" opacity=".26"/><path d="M${p.join('L')}" fill="none" stroke="${c}" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`};
+const page=(k,h1,lede,feat,body)=>`<div class="hb hx px nofold" style="--sc:${SEC[k].c}"><section class="px-h"><div class="px-t"><h1>${h1}</h1><p>${lede}</p></div><div class="px-f" id="pxF">${feat}</div></section>${body}</div>`;
+const tabs=(id,L,on)=>`<div class="hx-tabs" role="group" aria-label="${id}">${L.map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${k===on}">${t}</button>`).join('')}</div>`;
+const onTabs=(el,f)=>el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{f(b.dataset.t);el.querySelector(`[data-t="${b.dataset.t}"]`)?.focus()});
+const lumi=h=>{const n=parseInt(h.slice(1),16);return [[n>>16,.2126],[(n>>8)&255,.7152],[n&255,.0722]].reduce((a,[v,w])=>{v/=255;return a+w*(v<=.03928?v/12.92:((v+.055)/1.055)**2.4)},0)},hx6=(s,d)=>/^[0-9a-f]{6}$/i.test(s||'')?'#'+s:d,inkOn=c=>lumi(c)>.3?'#14191a':'#fff';
+
+/* ---------- sports ---------- */
+let spT=0;
+async function sports(M){
+  const S=C.S,w=S.week||{},sw=S.meta?.current?.slate_week,off=new Set([...(w.out_names||[]),...(w.ir_names||[])]);
+  M.innerHTML=page('sports','Sports','Every score, every league, and what our numbers say before the game starts.',`<div class="px-n"><b>&nbsp;</b><span>Counting today’s games…</span></div>`,`
+   <nav class="px-nav" aria-label="Sports pages"><a href="#week">NFL Week ${sw}</a><a href="#nba">NBA tonight</a><a href="#picks">Check my picks</a><a href="#nba-sims">NBA sims</a><a href="#gamesims">NFL sims</a><a href="#mood">Player mood</a><a href="#bonuses">Bonus watch</a></nav>
+   ${sx('sports','Scoreboard','','',`<div id="spB">${sk(260)}</div>`)}
+   ${sx('sports','Who wins','#nba-sims','Watch the sims',`<div class="hx-2 ev2"><div class="pn" id="spW">${sk(320)}</div><div class="pn" id="spR">${sk(320)}</div></div>`)}
+   ${sx('sports','Season leaders','#all-stats','Every NFL stat',`<div class="pn" id="spL">${sk(260)}</div>`)}
+   ${sx('sports','Injuries and news','#lg-nfl-injuries','Full injury report',`<div class="hx-2 ev2"><div class="pn" id="spI">${sk(200)}</div><div class="pn" id="spN">${sk(200)}</div></div>`)}
+   ${sx('sports','Every league','','',`<div id="spX"></div>`)}`);
+  const el=id=>{const e=document.getElementById(id);return e&&M.contains(e)?e:null};
+  if(window.SJLeagues)SJLeagues.strip(el('spX'),{WEB:C.WEB});
+  const [,ns,fs]=await Promise.all([Promise.all([SJPic.load(),(C.loadNBA?C.loadNBA():Promise.reject()).catch(()=>0)]),J('nbasims.json').catch(()=>null),S.gsims||J('gamesims.json').then(j=>S.gsims=j).catch(()=>null)]);
+  if(!el('spB'))return;const N=S.nba||{},day=etDate();
+
+  /* scoreboard: live feeds, our projections if they can't load */
+  const bar=(x,st,win)=>{const c=hx6(x.c,'#3c5054'),alt=hx6(x.c2,'#9fb4b7');return `<span class="${win===false?'lo':''}" style="background:${c};color:${inkOn(c)};border-color:${alt}"><b>${x.r?`<small>${x.r}</small>`:''}${esc(x.ab)}</b><em>${x.s}</em></span>`};
+  const tileG=g=>`<a class="gt" href="${g.href}">${bar(g.a,g.st,g.st==='post'?g.a.w:null)}${bar(g.h,g.st,g.st==='post'?g.h.w:null)}<span class="gt-f"><b>${esc(g.lg)}</b><span class="${g.st==='in'?'lg-live':''}">${esc(g.when)}</span>${g.note?`<small>${esc(g.note)}</small>`:''}</span></a>`;
+  const own=()=>{const c=(sp,t)=>{const x=SJPic.cols(sp,t);return {ab:t,c:x.bg.slice(1),c2:x.trim.slice(1)}};return [...(N.slate?.games||[]).map(g=>({k:'nba',lg:'NBA',st:'pre',when:t12(g.tip.slice(11,16)),note:'Projected',a:{...c('nba',g.away),s:Math.round(g.proj[0])},h:{...c('nba',g.home),s:Math.round(g.proj[1])},href:'#nba',at:Date.parse(g.tip+':00-05:00')})),...(w.games||[]).filter(g=>!g.played).map(g=>({k:'nfl',lg:'NFL',st:'pre',when:String(g.day||'').slice(0,3)+' '+t12(g.time),note:'Projected',a:{...c('nfl',g.away),s:Math.round(g.away_imp)},h:{...c('nfl',g.home),s:Math.round(g.home_imp)},href:'#week',at:Date.parse(g.date+'T'+g.time+':00-05:00')}))]};
+  let pickB=LS.get('spb','all'),all=null;
+  const draw=()=>{const e=el('spB');if(!e||!all)return;const ks=[...new Map(all.map(g=>[g.k,g.lg])).entries()],nl=all.filter(g=>g.st==='in').length;if(pickB!=='all'&&pickB!=='live'&&!ks.some(k=>k[0]===pickB)||pickB==='live'&&!nl)pickB='all';
+    const L=pickB==='live'?all.filter(g=>g.st==='in'):pickB==='all'?all.filter(g=>g.big):all.filter(g=>g.k===pickB);
+    e.innerHTML=tabs('League',[['all','Top games'],...(nl?[['live',`Live now ${nl}`]]:[]),...ks],pickB)+`<div class="gts">${L.slice(0,pickB==='all'?20:60).map(tileG).join('')||'<p class="pn-s">No games here right now.</p>'}</div>`;onTabs(e,k=>{pickB=k;LS.set('spb',k);draw()})};
+  const count=b=>{const f=el('pxF');if(!f)return;const nl=b.filter(g=>g.st==='in').length,fin=b.filter(g=>g.st==='post').length,td=b.filter(g=>g.today);f.innerHTML=td.length?`<div class="px-n"><b>${td.length}</b><span>games today${nl?`, ${nl} live right now`:fin?`, ${fin} final`:''}</span></div>${(()=>{const c={};td.forEach(g=>c[g.lg]=(c[g.lg]||0)+1);const L=Object.entries(c).sort((a,b)=>b[1]-a[1]);return `<div class="px-lg">${L.slice(0,6).map(([k,n])=>`<span><b>${n}</b>${esc(k)}</span>`).join('')}</div>`})()}`:'<div class="px-n"><span>No games today. Next up is below.</span></div>'};
+  const pull=async()=>{clearTimeout(spT);let b=[];if(C.WEB&&window.SJLeagues?.board)try{b=await SJLeagues.board()}catch(e){}
+    const o=own();if(!b.length){all=o.map(g=>({...g,big:1,today:new Date(g.at).toLocaleDateString('en-CA',{timeZone:'America/New_York'})===day}))}
+    else{const have=new Set(b.map(g=>g.k));all=[...b,...o.filter(g=>!have.has(g.k)).map(g=>({...g,big:1}))]}
+    const r={in:0,pre:1,post:2};all.sort((a,b)=>r[a.st]-r[b.st]||a.at-b.at);draw();count(all);if(all.some(g=>g.st==='in'))spT=setTimeout(()=>{if(el('spB')&&!document.hidden)pull()},45e3)};
+  pull();
+
+  /* win chances */
+  const nb=(ns&&ns.date===N.slate?.date?ns.games:[]).map(g=>({sp:'nba',a:g.inp.away.code,h:g.inp.home.code,p:g.sum.away.win,when:t12(g.tip.slice(11,16)),l:g.mkt?g.line:null})),nf=(fs&&+fs.week===+w.week?fs.games:[]).map(g=>({sp:'nfl',a:g.inp.away.code,h:g.inp.home.code,p:g.sum.away.win,when:String(g.day||'').slice(0,3)+' '+t12(g.time),l:(w.games||[]).find(x=>x.id===g.id)?.spread}));
+  const W={};if(nb.length)W.nba=['NBA tonight',nb];if(nf.length)W.nfl=['NFL Week '+sw,nf];
+  const wd=k=>{const e=el('spW');if(!e)return;e.innerHTML=tabs('Win chances',Object.entries(W).map(([k,v])=>[k,v[0]]),k)+`<p class="pn-s">Each side’s share of 20,000 simulated games. The line is an even game.</p>`+W[k][1].map(g=>{const A=SJPic.cols(g.sp,g.a),H=SJPic.cols(g.sp,g.h);return `<a class="wb" href="${g.sp==='nba'?'#nba-sims':'#gamesims'}"><span class="wb-n${g.p>=.5?' f':''}">${tnm(g.sp,g.a)}</span><span class="wb-b" role="img" aria-label="${tnm(g.sp,g.a)} ${pct(g.p)}, ${tnm(g.sp,g.h)} ${pct(1-g.p)}"><i style="flex:${g.p};background:${A.bg};color:${A.ink}">${g.p>.13?pct(g.p):''}</i><i style="flex:${1-g.p};background:${H.bg};color:${H.ink}">${g.p<.87?pct(1-g.p):''}</i></span><span class="wb-n${g.p<.5?' f':''}">${tnm(g.sp,g.h)}</span><small>${g.when}${g.l==null?'':g.l===0?', even odds':`, odds ${esc(g.l>0?g.h:g.a)} by ${Math.abs(g.l)}`}</small></a>`}).join('');onTabs(e,wd)};
+  Object.keys(W).length?wd(Object.keys(W)[0]):el('spW').innerHTML='<p class="pn-s">New sims post with the next slate.</p>';
+
+  /* offense against defense, every team */
+  let D=null;try{if(C.loadSeason)await C.loadSeason(S.meta.current.season);D=S.D?.[S.meta.current.season]}catch(e){}
+  if(!el('spR'))return;
+  const Q={};if(N.teams)Q.nba=['NBA',Object.values(N.teams).map(t=>({t:t.abbr,o:t.ortg,d:t.drtg})),'points scored per 100 possessions','points allowed per 100 possessions'];
+  if(D?.t_rows){const T={},c=D.t_cols.length;D.t_rows.forEach(r=>{const x=T[r[0]]=T[r[0]]||[0,0,0,0];x[0]+=r[7];x[1]+=r[6];x[2]+=r[7+c];x[3]+=r[6+c]});Q.nfl=['NFL',Object.entries(T).map(([t,x])=>({t,o:x[0]/x[1],d:x[2]/x[3]})),'points added per play on offense','points allowed per play on defense']}
+  const rd=k=>{const e=el('spR');if(!e)return;const L=Q[k][1],ox=L.map(x=>x.o),dx=L.map(x=>x.d),a=Math.min(...ox),b=Math.max(...ox),c=Math.min(...dx),d=Math.max(...dx),mo=sum(ox)/L.length,md=sum(dx)/L.length,X=v=>6+88*(v-a)/(b-a),Y=v=>7+84*(v-c)/(d-c);
+    const pts=L.map(x=>({...x,x:X(x.o),y:Y(x.d)}));for(let r=0;r<60;r++)for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const p=pts[i],q=pts[j],ax=8.6-Math.abs(p.x-q.x),ay=5.4-Math.abs(p.y-q.y);if(ax>0&&ay>0){const m=ay/2+.05,s=p.y<=q.y?1:-1;p.y-=s*m;q.y+=s*m}}
+    const top=[...L].sort((p,q)=>(q.o-q.d)-(p.o-p.d));
+    e.innerHTML=tabs('Power map',Object.entries(Q).map(([k,v])=>[k,v[0]+' power map']),k)+`<p class="pn-s">Right is a better offense, up is a better defense. Best overall: ${top.slice(0,3).map(x=>tnm(k,x.t)).join(', ')}.</p><div class="pm" role="img" aria-label="Offense and defense for every ${Q[k][0]} team. Best overall: ${top.slice(0,5).map(x=>tnm(k,x.t)).join(', ')}"><i class="v" style="left:${X(mo)}%"></i><i class="h" style="top:${Y(md)}%"></i><em style="right:0;top:0">Good at both</em><em style="left:0;top:0">Wins with defense</em><em style="right:0;bottom:0">Wins with offense</em><em style="left:0;bottom:0">Struggling</em>${pts.map(x=>{const c=SJPic.cols(k,x.t);return `<span title="${tnm(k,x.t)}" style="left:${x.x.toFixed(1)}%;top:${Math.max(3,Math.min(97,x.y)).toFixed(1)}%;background:${c.bg};color:${c.ink};border-color:${c.trim}">${esc(x.t)}</span>`}).join('')}</div><p class="pn-s pm-s">Measured by ${Q[k][2]} and ${Q[k][3]}.</p>`;onTabs(e,rd)};
+  Object.keys(Q).length?rd(Object.keys(Q)[0]):el('spR').remove();
+
+  /* season leaders */
+  const LD={},np=(N.players||[]).filter(p=>p.gp>=(N.players.reduce((m,x)=>Math.max(m,x.gp),0)*.55));
+  [['pts','Points','points a game'],['reb','Rebounds','rebounds a game'],['ast','Assists','assists a game'],['tpm','Threes','threes a game'],['blk','Blocks','blocks a game']].forEach(([k,t,u])=>{if(np.length)LD['n'+k]=['NBA '+t.toLowerCase(),[...np].sort((a,b)=>b[k]-a[k]).slice(0,10).map(p=>({j:SJPic.byId('nba',p.id,p.team,44),n:p.name,t:p.team,v:p[k].toFixed(1),x:p[k],href:'#nba-p-'+p.id})),u]});
+  if(D?.p_rows){const ix=Object.fromEntries(D.p_cols.map((c,i)=>[c,i+5])),T={};D.p_rows.forEach(r=>{const x=T[r[0]]=T[r[0]]||{t:r[2],w:0};if(r[1]>=x.w){x.w=r[1];x.t=r[2]}for(const k of ['pyd','ryd','recyd','rtd','rectd','rec'])x[k]=(x[k]||0)+(r[ix[k]]||0)});
+    const P=Object.entries(T).map(([id,x])=>({id,n:D.players[id]?.[0]||'',...x,td:x.rtd+x.rectd})).filter(p=>p.n);[['pyd','passing yards'],['ryd','rushing yards'],['recyd','receiving yards'],['td','touchdowns']].forEach(([k,t])=>LD['f'+k]=['NFL '+t,[...P].sort((a,b)=>b[k]-a[k]).slice(0,10).map(p=>({j:SJPic.byId('nfl',p.id,p.t,44),n:p.n,t:p.t,v:Math.round(p[k]).toLocaleString(),x:p[k],href:'#p-'+p.id})),k==='td'?'rushing and receiving touchdowns':t+' this season'])}
+  const ld=k=>{const e=el('spL');if(!e)return;const[,L,u]=LD[k],f=L[0];e.innerHTML=tabs('Season leaders',Object.entries(LD).map(([k,v])=>[k,v[0]]),k)+`<div class="ld"><a class="ld-1" href="${f.href}"><span class="ld-j" id="ldJ">${f.j.replace(/width="44" height="44"/,'width="150" height="150"')}</span><span><b>${esc(f.n)}</b><strong>${f.v}</strong><small>${u}, ${esc(f.t)}</small></span><small class="ld-c"></small></a><ol start="2">${L.slice(1).map((p,i)=>`<li><a href="${p.href}"><em>${i+2}</em>${p.j}<span><b>${esc(p.n)}</b><small>${esc(p.t)}</small></span><i><i style="width:${(100*p.x/f.x).toFixed(1)}%"></i></i><strong>${p.v}</strong></a></li>`).join('')}</ol></div>`;onTabs(e,ld);
+    const nba=k[0]==='n',id=f.href.replace(/^#(nba-)?p-/,''),x=nba?id:SJPic.espn('nfl',id);if(x)SJPic.find(nba?'nba':'nfl',x).then(v=>{const j=document.getElementById('ldJ');if(!v||!j||!j.closest('a').textContent.includes(f.n))return;const i=new Image();i.alt='';i.onload=()=>{j.replaceChildren(i);j.classList.add('ph');j.closest('a').querySelector('.ld-c').textContent=`Photo: ${v.a}, ${v.l}, Commons`};i.src=v.u}).catch(()=>0)};
+  Object.keys(LD).length?ld(LD.npts?'npts':Object.keys(LD)[0]):el('spL').closest('.sx').remove();
+
+  /* injuries and headlines */
+  const none=t=>`<h3>${t}</h3><p class="pn-s">${C.WEB?'Couldn’t load these right now. They’ll show on your next refresh.':'These load live on statjawn.com.'}</p>`;
+  if(C.WEB&&SJLeagues.hurt)SJLeagues.hurt().then(a=>{const e=el('spI');if(e)e.innerHTML=`<h3>Latest injury updates</h3>${a.map(i=>`<div class="ij"><span class="lg-st ${/out|injured|suspen/i.test(i.st)?'dn':'q'}">${esc(i.st)}</span><span><b>${esc(i.n)}</b><small>${esc(i.k)}, ${esc(i.team)}${i.what?', '+esc(i.what):''}</small></span><small>${esc(i.w)}</small></div>`).join('')}`}).catch(()=>{const e=el('spI');if(e)e.innerHTML=none('Latest injury updates')});else el('spI').innerHTML=none('Latest injury updates');
+  if(C.WEB&&SJLeagues.heads)SJLeagues.heads().then(a=>{const e=el('spN');if(e)e.innerHTML=`<h3>Headlines</h3>${a.map(x=>`<div class="hl"><a href="${esc(x.u)}" target="_blank" rel="noopener"><em>${esc(x.k)}</em>${esc(x.t)}</a><small>${esc(x.w)}</small></div>`).join('')}`}).catch(()=>{const e=el('spN');if(e)e.innerHTML=none('Headlines')});else el('spN').innerHTML=none('Headlines');
 }
-const fact=(b,t)=>`<div class="hb-fact"><b>${b}</b><span>${t}</span></div>`;
+
+/* ---------- music ---------- */
+const MTABS=[['all','All genres','topsongs',100,0],['hiphop','Hip-hop','topsongs',100,18],['rnb','R&B','topsongs',100,15],['pop','Pop','topsongs',100,14],['country','Country','topsongs',100,6],['rock','Rock','topsongs',100,21],['latin','Latin','topsongs',100,12],['albums','Albums','topalbums',100,0]];
+const GN1=[[18,'Hip-hop'],[15,'R&B'],[14,'Pop'],[6,'Country'],[21,'Rock'],[12,'Latin'],[17,'Dance'],[22,'Gospel']];
+const art=(x,n)=>esc(x.img.replace(/\/\d+x\d+bb/,`/${n}x${n}bb`)),APB='<a class="apb" href="https://music.apple.com/us/new/top-charts" target="_blank" rel="noopener"><img src="https://toolbox.marketingtools.apple.com/api/v2/badges/listen-on-apple-music/badge/en-us" alt="Listen on Apple Music"></a>';
+async function music(M){
+  const tab=MTABS.find(t=>t[0]===LS.get('mtab','all'))||MTABS[0],alb=tab[2]==='topalbums',unit=alb?'albums':'songs';
+  M.innerHTML=page('music','Music','What America is buying right now, from the live iTunes charts.',`<div class="pod">${'<span></span>'.repeat(3)}</div>`,`
+    <div class="px-bar">${tabs('Chart',MTABS.map(t=>[t[0],esc(t[1])]),tab[0])}${APB}</div>
+    <div id="muS">${sk(240)}</div>
+    ${sx('music',alb?'Top 100 albums':tab[0]==='all'?'Top 100 songs':'Top 100 '+esc(tab[1]),'','',`<div id="muList">${sk(500)}</div>`)}
+    ${sx('music','No. 1 in every genre','','',`<div class="g1" id="muG">${sk(180)}</div>`)}
+    <p class="hb-note">iTunes Store charts (US) rank by purchases. Streaming charts like Spotify and Billboard need paid access, so they aren’t here yet.</p>`);
+  onTabs(M.querySelector('.px-bar'),k=>{LS.set('mtab',k);music(M)});
+  Promise.all(GN1.map(([g,n])=>itunes('topsongs',10,g).then(s=>({n,s:s[0]})).catch(()=>null))).then(a=>{const e=$('#muG');if(!e)return;a=a.filter(x=>x&&x.s);if(!a.length){e.closest('.sx').remove();return}e.innerHTML=a.map(x=>`<a href="${esc(x.s.url)}" target="_blank" rel="noopener"><img src="${art(x.s,300)}" alt="" loading="lazy"><em>${x.n}</em><b>${esc(x.s.name)}</b><small>${esc(x.s.artist)}</small></a>`).join('')});
+  let s;try{s=await itunes(tab[2],tab[3],tab[4]);if(!s.length)throw 0}catch(e){if($('#muList')){$('#muS').innerHTML='';$('#pxF').innerHTML='';$('#muList').innerHTML=offline('music')}return}
+  if(!$('#muList')||LS.get('mtab','all')!==tab[0])return;
+  const key='msnap_'+tab[0],snap=LS.get(key,null),now=Date.now(),prev=snap&&now-snap.t>=36e5?snap:null;
+  if(!snap||now-snap.t>12*36e5)LS.set(key,{t:now,r:Object.fromEntries(s.map(x=>[x.id,x.rank])),prev:snap?.r?{t:snap.t,r:snap.r}:null});
+  const base=prev||(snap?.prev||null),mv=x=>{if(!base)return '';const r=base.r[x.id];if(r==null)return '<span class="mvx new">New</span>';const d=r-x.rank;return d>0?`<span class="mvx up">Up ${d}</span>`:d<0?`<span class="mvx dn">Down ${-d}</span>`:''};
+  $('#pxF').innerHTML=`<div class="pod">${[1,0,2].map(i=>s[i]).filter(Boolean).map(x=>`<a class="p${x.rank}" href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${art(x,x.rank===1?500:360)}" alt="Cover of ${esc(x.name)}"><em>${x.rank}</em><b>${esc(x.name)}</b><small>${esc(x.artist)}</small></a>`).join('')}</div>`;
+  const yr=+etDate().slice(0,4),Y=s.filter(x=>x.date).map(x=>({x,y:+x.date.slice(0,4)})),E=[['Before 1980',0,1979],['1980s',1980,1989],['1990s',1990,1999],['2000s',2000,2009],['2010s',2010,2019],[`2020 to ${yr-1}`,2020,yr-1],[String(yr),yr,yr+1]].map(([n,a,b])=>({n,L:Y.filter(q=>q.y>=a&&q.y<=b)})),em=Math.max(1,...E.map(e=>e.L.length));
+  const prim=a=>a.split(/,| & | feat\.? | x /i)[0].trim(),cnt={};s.forEach(x=>{const a=prim(x.artist);(cnt[a]=cnt[a]||[]).push(x)});const top=Object.entries(cnt).filter(a=>a[1].length>1).sort((a,b)=>b[1].length-a[1].length||a[1][0].rank-b[1][0].rank).slice(0,6);
+  const old=[...Y].sort((a,b)=>a.y-b.y).filter(q=>yr-q.y>=15).slice(0,6),fresh=s.filter(x=>x.date&&now-Date.parse(x.date)<30*864e5).length;
+  $('#muS').innerHTML=`<div class="hx-3"><div class="pn"><h3>When these ${unit} came out</h3><p class="pn-s">${fresh} of ${s.length} are less than a month old.</p><div class="dc" role="img" aria-label="${E.map(e=>e.n+': '+e.L.length).join(', ')}">${E.map(e=>`<span><b>${e.L.length}</b><i style="height:${Math.max(2,100*e.L.length/em)}%"></i><small>${e.n}</small></span>`).join('')}</div></div>
+    <div class="pn"><h3>Most ${unit} on the chart</h3><p class="pn-s">Lead artists with more than one.</p>${top.map(([a,L])=>`<div class="ar"><img src="${art(L[0],120)}" alt=""><span><b>${esc(a)}</b><small>Best: ${esc(L[0].name)}, #${L[0].rank}</small></span><strong>${L.length}</strong></div>`).join('')||'<p class="pn-s">Everyone on this chart has just one.</p>'}</div>
+    <div class="pn"><h3>Oldies still selling</h3><p class="pn-s">On the chart 15 or more years after release.</p>${old.map(q=>`<a class="ar" href="${esc(q.x.url)}" target="_blank" rel="noopener"><img src="${art(q.x,120)}" alt=""><span><b>${esc(q.x.name)}</b><small>${esc(q.x.artist)}, #${q.x.rank}</small></span><strong>${q.y}</strong></a>`).join('')||'<p class="pn-s">Nothing that old here today.</p>'}</div></div>`;
+  const li=x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><em>${x.rank}</em><img src="${art(x,120)}" alt="" loading="lazy"><span><b>${esc(x.name)}</b><small>${esc(x.artist)}</small></span><span class="ch-r">${mv(x)}<small>${esc(x.genre)}${x.date?', '+x.date.slice(0,4):''}</small></span></a></li>`;
+  const full=n=>{$('#muList').innerHTML=`<ol class="ch" start="4">${s.slice(3,n).map(li).join('')}</ol>${n<s.length?`<button type="button" class="px-more" id="muAll">Show all ${s.length}</button>`:''}<p class="hb-note">${base?`Moves compared with the chart ${esc(ago(base.t))}.`:'Come back later and you’ll see how far each one moved since this visit.'}</p>`;const b=$('#muAll');if(b)b.onclick=()=>full(s.length)};full(33);
+}
 
 /* ---------- culture ---------- */
 async function culture(M){
-  M.innerHTML=`<div class="hb nofold" style="--sc:${SEC.culture.c}">${head('culture','Culture','What America is reading, buying and watching, loaded live from Wikipedia, the iTunes Store and TV listings.')}
-    <div class="hb-mods">
-      <section class="hb-mod wide"><div class="hb-mh"><h2>Most-read on Wikipedia</h2><span id="cuWd">yesterday</span></div><div id="cuWiki">${skel(6)}</div></section>
-      <section class="hb-mod"><div class="hb-mh"><h2>Top movies</h2><span>iTunes Store, US</span></div><div id="cuMov">${skel(5)}</div></section>
-      <section class="hb-mod"><div class="hb-mh"><h2>Top TV seasons</h2><span>iTunes Store, US</span></div><div id="cuTv">${skel(5)}</div></section>
-      <section class="hb-mod wide"><div class="hb-mh"><h2>Prime time tonight</h2><span id="cuPt">8 to 11 PM</span></div><div id="cuNow">${skel(4)}</div></section>
-    </div><p class="hb-note">Box office grosses and streaming top-10s need paid data, so they aren't here yet. Wikipedia counts every page view, including from people who left in a few seconds.</p></div>`;
-  wiki().then(r=>{const el=$('#cuWiki');if(!el)return;const a=r.a.slice(0,15),mx=a[0]?.v||1;
-    $('#cuWd').textContent=r.d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'});
-    el.innerHTML=`<ol class="hb-bars">${a.map((x,i)=>`<li><span class="hb-cr">${i+1}</span><span class="hb-bt">${ext(wkURL(x.slug),esc(x.t))}<i style="width:${(100*x.v/mx).toFixed(1)}%"></i></span><b>${x.v.toLocaleString()}</b></li>`).join('')}</ol>`}).catch(()=>{const el=$('#cuWiki');if(el)el.innerHTML=offline('culture')});
-  const it=(id,kind)=>itunes(kind,10).then(s=>{const el=$(id);if(el)el.innerHTML=`<ol class="hb-chart sm">${s.map(x=>`<li><span class="hb-cr">${x.rank}</span><span class="hb-ct"><b>${ext(x.url,esc(x.name))}</b><span>${esc(x.genre)}${x.date?' · '+esc(x.date.slice(0,4)):''}</span></span></li>`).join('')}</ol>`}).catch(()=>{const el=$(id);if(el)el.innerHTML=offline('culture')});
-  it('#cuMov','topmovies');it('#cuTv','toptvseasons');
-  tvTonight().then(a=>{const el=$('#cuNow');if(!el)return;const pr=a.filter(x=>x.prem).length;
-    $('#cuPt').textContent=`${a.length} shows · ${pr} premiere${pr===1?'':'s'}`;
-    const h=t=>{let [hh,mm]=t.split(':').map(Number);return ((hh+11)%12+1)+':'+String(mm).padStart(2,'0')};
-    el.innerHTML=a.length?`<div class="hb-tv">${a.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><span class="hb-tt">${h(x.t)}</span><b>${esc(x.show)}</b><span>${esc(x.net)} · S${x.s} E${x.ep}${x.prem?' <em>Premiere</em>':''}</span></a>`).join('')}</div>`:'<p class="hb-none">No prime-time network shows listed for tonight.</p>'}).catch(()=>{const el=$('#cuNow');if(el)el.innerHTML=offline('culture')});
+  M.innerHTML=page('culture','Culture','What America is looking up, watching and buying.',sk(170),`
+    ${sx('culture','What everyone’s looking up','','',`<div id="cuWiki">${sk(420)}</div>`)}
+    ${sx('culture','Prime time tonight','','',`<div id="cuNow">${sk(300)}</div>`)}
+    ${sx('culture','What people are buying to watch','','',`<div class="hx-2 ev2"><div class="pn" id="cuMov">${sk(300)}</div><div class="pn" id="cuTv">${sk(300)}</div></div>`)}
+    <p class="hb-note">Wikipedia counts every page view, including people who left in a few seconds. Box office grosses and streaming top 10s need paid data, so they aren’t here yet.</p>`);
+  wiki().then(async r=>{const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,''),end=r.d,st=new Date(+end-29*864e5),a=r.a.slice(0,15),day=end.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'});
+    const V=await Promise.all(a.map(x=>J(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/all-agents/${encodeURIComponent(decodeURIComponent(x.slug))}/daily/${ymd(st)}00/${ymd(end)}00`,36e5).then(j=>j.items.map(i=>i.views)).catch(()=>null)));
+    const L=a.map((x,i)=>{const v=V[i];let k=null;if(v&&v.length>=10){const b=[...v.slice(0,-3)].sort((p,q)=>p-q);k=v[v.length-1]/(b[b.length>>1]||1)}return {...x,i:i+1,h:v&&v.length>1?v:null,k}}),kt=k=>k==null?'':k>=1.5?`${k>=10?Math.round(k):k.toFixed(1)}x usual`:'About usual';
+    const f=$('#pxF'),e=$('#cuWiki');if(!f||!e)return;const t=L[0];f.innerHTML=`<a class="cfx" href="${wkURL(t.slug)}" target="_blank" rel="noopener"><small>Most read ${esc(day)}</small><b>${esc(t.t)}</b><span><strong>${K(t.v)}</strong> reads${t.k?`, ${t.k>=1.5?(t.k>=10?Math.round(t.k):t.k.toFixed(1))+' times its usual':'about its usual'}`:''}</span>${t.h?area(t.h,34,'currentColor'):''}</a>`;
+    const mx=L[0].v,dr=k=>{const Z=k==='jump'?L.filter(x=>x.k!=null).sort((p,q)=>q.k-p.k):L;e.innerHTML=tabs('Order',[['read','Most read'],['jump','Biggest jump']],k)+`<p class="pn-s">${k==='jump'?`${esc(day)}’s reads against a normal day for that page.`:`Reads on ${esc(day)}, with the last 30 days beside each one.`}</p><ol class="wl">${Z.map((x,i)=>`<li><a href="${wkURL(x.slug)}" target="_blank" rel="noopener"><em>${i+1}</em><span class="wl-n"><b>${esc(x.t)}</b><i><i style="width:${(100*x.v/mx).toFixed(1)}%"></i></i></span><span class="wl-s">${x.h?area(x.h,30):''}</span><span class="wl-v"><strong>${k==='jump'?(x.k>=10?Math.round(x.k):x.k.toFixed(1))+'x':K(x.v)}</strong><small>${k==='jump'?K(x.v)+' reads':kt(x.k)}</small></span></a></li>`).join('')}</ol>`;onTabs(e,dr)};dr('read')}).catch(()=>{const e=$('#cuWiki');if(e){e.innerHTML=offline('culture');$('#pxF').innerHTML=''}});
+  const it=(id,kind,t)=>itunes(kind,50).then(s=>{const el=$(id);if(!el)return;const gc={};s.forEach(x=>{const k=x.genre||'Other';gc[k]=(gc[k]||0)+1});const G=Object.entries(gc).sort((a,b)=>b[1]-a[1]).slice(0,5),rest=s.length-sum(G.map(g=>g[1]));
+    el.innerHTML=`<h3>${t}</h3><p class="pn-s">iTunes Store, US</p><ol class="mvl">${s.slice(0,10).map(x=>`<li><a href="${esc(x.url)}" target="_blank" rel="noopener"><em>${x.rank}</em><span><b>${esc(x.name)}</b><small>${esc(x.genre)}${x.date?', '+x.date.slice(0,4):''}</small></span></a></li>`).join('')}</ol><div class="gn"><h3>Top ${s.length} by genre</h3><div class="gn-b" aria-hidden="true">${G.map((x,i)=>`<i style="flex:${x[1]};opacity:${1-i*.17}"></i>`).join('')}${rest?`<i style="flex:${rest};background:var(--line2)"></i>`:''}</div><p>${G.map((x,i)=>`<span><i style="opacity:${1-i*.17}"></i>${esc(x[0])} <b>${x[1]}</b></span>`).join('')}</p></div>`}).catch(()=>{const el=$(id);if(el)el.innerHTML=offline('culture')});
+  it('#cuMov','topmovies','Top movies');it('#cuTv','toptvseasons','Top TV seasons');
+  tvTonight().then(a=>{const el=$('#cuNow');if(!el)return;if(!a.length){el.innerHTML='<p class="pn-s">No prime-time network shows listed for tonight.</p>';return}
+    const BIG=['ABC','CBS','NBC','FOX','The CW','PBS'],by={};a.forEach(x=>(by[x.net]=by[x.net]||[]).push(x));const nets=Object.keys(by).sort((p,q)=>(BIG.indexOf(p)+1||99)-(BIG.indexOf(q)+1||99)||by[q].length-by[p].length||(p<q?-1:1)),mn=t=>{const[h,m]=t.split(':').map(Number);return (h-20)*60+m},pr=a.filter(x=>x.prem).length;
+    const dr=all=>{el.innerHTML=`<p class="pn-s">${a.length} shows from 8 to 11 PM Eastern${pr?`, ${pr} season premiere${pr===1?'':'s'}, marked in color`:''}.</p><div class="tg-w" tabindex="0" role="region" aria-label="TV guide"><div class="tg"><div class="tg-r tg-h"><b></b><div>${[8,8.5,9,9.5,10,10.5].map(h=>`<span>${Math.floor(h)}:${h%1?'30':'00'}</span>`).join('')}</div></div>${nets.slice(0,all?99:10).map(n=>`<div class="tg-r"><b>${esc(n)}</b><div>${by[n].sort((x,y)=>mn(x.t)-mn(y.t)).map((x,i,A)=>{const s=mn(x.t),nx=A[i+1]?mn(A[i+1].t):180,e=Math.min(180,nx,s+(x.r||60));return `<a class="${x.prem?'pr':''}" style="left:${s/1.8}%;width:${Math.max(6,(e-s)/1.8)}%" href="${esc(x.url)}" target="_blank" rel="noopener" title="${esc(x.show)}, ${t12(x.t)}"><b>${esc(x.show)}</b><small>${t12(x.t)}${x.prem?', season premiere':x.s&&x.ep?`, S${x.s} E${x.ep}`:''}</small></a>`}).join('')}</div></div>`).join('')}</div></div>${!all&&nets.length>10?`<button type="button" class="px-more" id="tgA">Show all ${nets.length} channels</button>`:''}`;const b=$('#tgA');if(b)b.onclick=()=>dr(1)};dr(0)}).catch(()=>{const el=$('#cuNow');if(el)el.innerHTML=offline('culture')});
 }
 
 /* ---------- markets ---------- */
-const MT=[['movers','Top movers'],...TAGS];
+const MT=[['movers','Today'],...TAGS];
 const calls=()=>LS.get('calls',[]);
 let mkTimer=0;
+const db=(x,ch)=>{const b=x,a=Math.min(1,Math.max(0,b-ch)),c=ch>0?'up':'dn';return `<span class="mk-t" role="img" aria-label="${pc(a)} before, ${pc(b)} now"><i class="ln ${c}" style="left:${100*Math.min(a,b)}%;width:${100*Math.abs(a-b)}%"></i><i class="o" style="left:${100*a}%"></i><i class="u ${c}" style="left:${100*b}%"></i></span>`};
 async function markets(M,quiet){
   const tab=MT.find(t=>t[0]===LS.get('mkt','movers'))||MT[0];
-  if(!quiet)M.innerHTML=`<div class="hb nofold" style="--sc:${SEC.markets.c}">${head('markets','Markets','The odds on politics, the economy, pop culture, tech and world events, from real-money prediction markets. Make your own calls and Stat Jawn checks them every time you come back.')}
-    <section class="hb-calls" id="mkCalls"></section>
-    <div class="hb-tabs" role="tablist">${MT.map(t=>`<button role="tab" aria-selected="${t===tab}" data-mk="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
-    <div id="mkList">${skel(6)}</div>
-    <p class="hb-note">Odds are Polymarket prices: what traders pay for a share that pays $1 if it happens, so 30¢ reads as a 30% chance. Stat Jawn doesn't take bets or place trades, and this is research, not advice. Your calls are saved in this browser only.</p></div>`;
-  M.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{LS.set('mkt',b.dataset.mk);markets(M)});
-  renderCalls();
-  let evs;try{evs=tab[0]==='movers'?await pmAll():await pmTag(tab[0])}catch(e){const el=$('#mkList');if(el)el.innerHTML=offline('markets');return}
-  const el=$('#mkList');if(!el)return;
-  if(tab[0]==='movers'){const mv=movers(evs);
-    el.innerHTML=`<p class="hb-k">Biggest odds moves, last ${mv.span}</p><div class="hb-mvs">${mv.list.map(x=>`<div class="hb-mvr"><span class="hb-rk ${x.ch>0?'up':'dn'}">${pts(x.ch)}</span><span class="hb-rv"><b>${ext(pmURL(x.e),esc(x.e.multi?x.r.label:x.e.title))}</b><span class="sub">${x.e.multi?esc(x.e.title)+' · ':''}${esc(x.e.tag||'')}</span></span><span class="hb-odd">${pc(Math.min(1,Math.max(0,x.r.p-x.ch)))} → <b>${pc(x.r.p)}</b></span>${callBtn(x.e,x.r)}</div>`).join('')||'<p class="hb-none">No big moves right now.</p>'}</div>
-      <p class="hb-k" style="margin-top:26px">Most traded today</p><div class="hb-evs">${evs.sort((a,b)=>b.vol-a.vol).slice(0,8).map(card).join('')}</div>`}
-  else el.innerHTML=`<div class="hb-evs">${evs.map(card).join('')}</div>`;
+  if(!quiet)M.innerHTML=page('markets','Markets','What real money says will happen next. Make your own calls and we’ll keep score.',sk(170),`
+    <section class="hb-calls" id="mkCalls"></section><div class="px-bar">${tabs('Topic',MT.map(t=>[t[0],esc(t[1])]),tab[0])}</div><div id="mkList">${sk(500)}</div>
+    <p class="hb-note">Odds are Polymarket prices: what traders pay for a share that pays $1 if it happens, so 30¢ reads as a 30% chance. Stat Jawn doesn’t take bets or place trades, and this is research, not advice. Your calls are saved in this browser only.</p>`);
+  const pb=M.querySelector('.px-bar');if(pb)onTabs(pb,k=>{LS.set('mkt',k);markets(M)});
+  if(!quiet)renderCalls();
+  let evs;try{evs=tab[0]==='movers'?await pmAll():await pmTag(tab[0])}catch(e){const el=$('#mkList');if(el&&!quiet){el.innerHTML=offline('markets');$('#pxF').innerHTML=''}return}
+  const el=$('#mkList');if(!el||LS.get('mkt','movers')!==tab[0])return;
+  const mv=movers(evs),lead=mv.list[0],title=x=>x.e.multi?`${esc(x.e.title)}: ${esc(x.r.label)}`:esc(x.e.title);
+  if(lead){const a=Math.min(1,Math.max(0,lead.r.p-lead.ch));$('#pxF').innerHTML=`<a class="cfx mf" href="${pmURL(lead.e)}" target="_blank" rel="noopener"><small>Biggest move in ${mv.span}</small><b>${title(lead)}</b><span class="mf-n"><s>${pc(a)}</s><strong>${pc(lead.r.p)}</strong></span><span id="mfH"></span></a>`;
+    if(lead.r.tok)J(`https://clob.polymarket.com/prices-history?market=${encodeURIComponent(lead.r.tok)}&interval=1w&fidelity=180`,3e5).then(j=>{const h=(j.history||[]).map(x=>+x.p).filter(x=>x>=0),e=$('#mfH');if(e&&h.length>5){e.innerHTML=area(h,30,'currentColor')+'<small>Odds over the last 7 days</small>'}}).catch(()=>0)}else $('#pxF').innerHTML='';
+  if(tab[0]==='movers'){const seen=new Set(),flat=evs.flatMap(e=>(e.multi?e.rows:e.rows.slice(0,1)).map(r=>({e,r}))),flip=evs.filter(e=>!e.multi&&e.rows[0]&&Math.abs(e.rows[0].p-.5)<=.08).concat(evs.filter(e=>e.multi&&e.rows.length>1&&e.rows[0].p-e.rows[1].p<=.06&&e.rows[0].p>.15)).sort((a,b)=>b.vol-a.vol).slice(0,6);
+    const now=Date.now(),soon=evs.filter(e=>e.end&&Date.parse(e.end)>now&&Date.parse(e.end)<now+14*864e5).sort((a,b)=>Date.parse(a.end)-Date.parse(b.end)).slice(0,6);
+    el.innerHTML=`${sx('markets','On the move','','',`<div class="pn"><p class="pn-s">Biggest changes in ${mv.span}. Hollow is before, solid is now.</p>${mv.list.map(x=>`<div class="mk mkc"><span><b>${ext(pmURL(x.e),esc(x.e.multi?x.r.label:x.e.title))}</b><small>${x.e.multi?esc(x.e.title)+', ':''}${esc(x.e.tag||'')}</small></span>${db(x.r.p,x.ch)}<span class="mk-v"><b>${pc(x.r.p)}</b><small class="${x.ch>0?'up':'dn'}">${pts(x.ch)}</small></span>${callBtn(x.e,x.r)}</div>`).join('')||'<p class="pn-s">No big moves right now.</p>'}</div>`)}
+     ${flip.length||soon.length?sx('markets','Worth a look','','',`<div class="hx-2 ev2">${flip.length?`<div class="pn"><h3>Too close to call</h3><p class="pn-s">Traders are split.</p>${flip.map(e=>{const r=e.rows,p=r[0].p,q=r[1]?.p??1-p;return `<div class="tc2"><b>${ext(pmURL(e),esc(e.title))}</b><span class="wb-b" aria-hidden="true"><i style="flex:${p};background:var(--sc);color:var(--on)">${pc(p)}</i><i style="flex:${q};background:var(--panel2);color:var(--ink)">${pc(q)}</i></span><small><span>${esc(r[0].label)}</span><span>${esc(r[1]?.label||'No')}</span></small></div>`}).join('')}</div>`:''}${soon.length?`<div class="pn"><h3>Answer coming soon</h3><p class="pn-s">Set to end in the next two weeks.</p>${soon.map(e=>{const d=Math.max(0,Math.ceil((Date.parse(e.end)-now)/864e5));return `<div class="so"><strong>${d<=1?'1 day':d+' days'}</strong><span><b>${ext(pmURL(e),esc(e.title))}</b><small>${esc(e.rows[0].label)} ${pc(e.rows[0].p)}</small></span>${callBtn(e,e.rows[0])}</div>`}).join('')}</div>`:''}</div>`):''}
+     ${sx('markets','Most traded today','','',`<div class="hb-evs">${[...evs].sort((a,b)=>b.vol-a.vol).slice(0,9).map(card).join('')}</div>`)}`}
+  else el.innerHTML=sx('markets',esc(tab[1]),'','',`<div class="hb-evs">${evs.map(card).join('')}</div>`);
   el.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>toggleCall(JSON.parse(b.dataset.call),M));
   clearTimeout(mkTimer);mkTimer=setTimeout(()=>{if(location.hash==='#markets'&&!document.hidden)markets(M,true)},12e4);
 }
 function card(e){const rows=e.rows.slice(0,e.multi?4:2);
-  return `<article class="hb-ev"><header><div><h3>${ext(pmURL(e),esc(e.title))}</h3><span>${K(e.vol)} traded today${e.end?' · ends '+esc(new Date(e.end).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})):''}</span></div></header>
-    ${rows.map(r=>`<div class="hb-or"><span class="hb-ol">${esc(r.label)}</span><span class="hb-ob"><i style="width:${Math.max(1,r.p*100).toFixed(1)}%"></i></span><b>${pc(r.p)}</b>${r.d!=null&&Math.abs(r.d)>=.01?`<span class="hb-mv ${r.d>0?'up':'dn'}">${r.d>0?'▲':'▼'}${Math.abs(Math.round(r.d*100))}</span>`:'<span class="hb-mv"></span>'}${callBtn(e,r)}</div>`).join('')}
+  return `<article class="hb-ev"><header><div><h3>${ext(pmURL(e),esc(e.title))}</h3><span>$${K(e.vol)} traded today${e.end?', ends '+esc(new Date(e.end).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})):''}</span></div></header>
+    ${rows.map(r=>`<div class="oc"><span class="oc-b" style="--w:${Math.max(1.5,r.p*100).toFixed(1)}%"><span>${esc(r.label)}</span><b>${pc(r.p)}</b></span>${callBtn(e,r)}</div>`).join('')}
     ${e.rows.length>rows.length?`<p class="hb-sub2">${ext(pmURL(e),`${e.rows.length-rows.length} more outcomes`)}</p>`:''}</article>`}
 function callBtn(e,r){const on=calls().some(c=>c.mid===r.mid&&c.i===r.i);
   const d={mid:r.mid,i:r.i,label:e.multi?(e.title+': '+r.label):(r.label+': '+e.title),title:e.title,slug:e.slug,p0:r.p};
@@ -285,8 +364,8 @@ async function renderCalls(){
 }
 
 /* ---------- entry ---------- */
-H.isHub=h=>h===''||h==='home'||h==='music'||h==='culture'||h==='markets';
-H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);
+H.isHub=h=>h===''||h==='home'||h==='sports'||h==='music'||h==='culture'||h==='markets';
+H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);clearTimeout(spT);if(h==='sports')return sports(M);
   if(h==='music')return music(M);if(h==='culture')return culture(M);if(h==='markets')return markets(M);return home(M)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&location.hash==='#markets'&&$('#mkList'))markets($('#main'),true)});
 

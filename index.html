@@ -1853,7 +1853,7 @@ async function rCalls0(d,isCur){
      <div class="kp"><b>${td.sc} of ${td.n}</b><span>TD-luck picks scored (expected ${td.ex.toFixed(1)})</span></div>
      <div class="kp"><b>${pctT(ris.held,ris.n)}</b><span>Risers who beat their earlier-season average</span></div>
      ${(()=>{const bs=graded.filter(x=>x.bets_summary);if(!bs.length)return '';const r=k=>bs.reduce((a,x)=>({w:a.w+(x.bets_summary[k]?.w||0),l:a.l+(x.bets_summary[k]?.l||0),p:a.p+(x.bets_summary[k]?.p||0)}),{w:0,l:0,p:0});const b=r('bet'),l=r('lean');const t=bs.reduce((a,x)=>({n:a.n+(x.bets_summary.td?.n||0),s:a.s+(x.bets_summary.td?.scored||0),e:a.e+(x.bets_summary.td?.expected||0)}),{n:0,s:0,e:0});
-       return `<div class="kp"><b>${b.w}-${b.l}${b.p?'-'+b.p:''}</b><span>Top bets record (leans ${l.w}-${l.l}${l.p?'-'+l.p:''})</span></div><div class="kp"><b>${t.s} of ${t.n}</b><span>Anytime-TD picks scored (expected ${t.e.toFixed(1)})</span></div>`})()}</div></div>`}
+       return `<div class="kp"><b>${b.w}-${b.l}${b.p?'-'+b.p:''}</b><span>Top bets record (leans ${l.w}-${l.l}${l.p?'-'+l.p:''})</span></div><div class="kp"><b>${t.s} of ${t.n}</b><span>Anytime-TD picks scored (expected ${t.e.toFixed(1)})</span></div>`})()}</div>${graded.some(x=>x.season===2026&&x.week<17)?'<p class="note">Bet records for Weeks 13 to 16 leave out Thursday, Christmas Day and some Saturday games. Those picks weren’t saved.</p>':''}</div>`}
   const sel=`<div class="filters"><label class="fl">Week<select id="clW">${weeks.map(x=>`<option value="${x.season}|${x.week}"${x===pick?' selected':''}>${x.season} Week ${x.week}${x.graded?' · graded':' · pending'}</option>`).join('')}</select></label></div>`;
   const res=(x,showCeil=true)=>x.act==null?'<span class="sub">–</span>':`<b>${x.act.toFixed(1)}</b><span class="dl ${x.smash?'up':x.beat?'':'dn'}">${x.smash?'ceiling':x.beat?'beat proj':'missed'}</span>`;
   const frozen=new Date(C.frozen).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -2849,7 +2849,7 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 </script>
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
 <script src="pics.js?v=4"></script>
-<script src="hub.js?v=13"></script>
+<script src="hub.js?v=14"></script>
 <script src="leagues.js?v=9"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=1';t.defer=true;document.head.appendChild(t)}</script>
 <noscript><p>Stat Jawn has free NFL and NBA stats, game simulations, betting trends and pick checks, plus live scores, music charts, culture and prediction market odds. Turn on JavaScript to use it.</p></noscript>

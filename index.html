@@ -455,7 +455,7 @@ details.story>summary{padding:14px 16px}
 /* ===== v4.1 color layer: one brand gradient, used sparingly; a five-hue system for section markers ===== */
 :root{--g1:#34d399;--g2:#22d3ee;--g3:#a78bfa;--grad:linear-gradient(100deg,var(--g1),var(--g2) 55%,var(--g3));
  --h0:#34d399;--h1:#38bdf8;--h2:#a78bfa;--h3:#fbbf24;--h4:#fb7185}
-:root[data-theme=light]{--g1:#059669;--g2:#0891b2;--g3:#7c3aed;--h0:#059669;--h1:#0284c7;--h2:#7c3aed;--h3:#d97706;--h4:#e11d48}
+:root:not([data-theme=light]) .lp-hero>div>*{box-shadow:none}:root[data-theme=light]{--g1:#059669;--g2:#0891b2;--g3:#7c3aed;--h0:#059669;--h1:#0284c7;--h2:#7c3aed;--h3:#d97706;--h4:#e11d48}
 body{background:
   radial-gradient(900px 380px at 12% -140px,color-mix(in srgb,var(--g1) 14%,transparent),transparent 70%),
   radial-gradient(800px 360px at 88% -160px,color-mix(in srgb,var(--g3) 13%,transparent),transparent 70%),
@@ -685,13 +685,13 @@ th{color:var(--mute);font-weight:600}
 .lock .skel{filter:blur(6px);opacity:.35;pointer-events:none;padding:18px;user-select:none}
 .lock .skel div{height:14px;border-radius:6px;background:var(--line2);margin:12px 0}
 .lock .lk{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 70%,transparent))}
-.lock .lkc{max-width:460px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.4);position:relative}
+.lock .lkc{max-width:460px;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:24px;box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 10%,transparent);position:relative}
 .lock .lkc::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:3px;background:var(--accline);border-radius:0 0 3px 3px}
 .lock .lkc h3{font-weight:700;font-size:24px;margin:4px 0 8px;line-height:1.05}
 .lock ul{margin:10px 0 18px;padding-left:18px;color:var(--ink2)}.lock li{margin:4px 0}
 /* modal */
 .mdl{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(3,6,14,.66);backdrop-filter:blur(6px);padding:16px}
-.mdl .mc{width:min(440px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px;position:relative;box-shadow:0 40px 120px rgba(0,0,0,.55)}
+.mdl .mc{width:min(440px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px;position:relative;box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 10%,transparent)}
 .mdl .mc::before{content:"";position:absolute;left:26px;right:26px;top:-1px;height:3px;background:var(--accline)}
 .mdl h3{font-weight:700;font-size:28px;margin:0 0 6px;line-height:1}
 .mdl .x{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer;font-size:18px}
@@ -717,7 +717,7 @@ html{overflow-x:clip}
 .lp .sub2{font-size:clamp(16px,1.5vw,19px);line-height:1.5;color:var(--ink2);max-width:34em;margin:0 0 26px}
 .lp .ctas{display:flex;gap:10px;flex-wrap:wrap}.lp .ctas .btn{min-height:48px;padding:0 22px;font-size:15.5px;border-radius:12px}
 .lp .meta{margin-top:18px;color:var(--mute);font-size:13.5px}
-.board{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.board{background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line2);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 10%,transparent)}
 .board .bh{display:flex;justify-content:space-between;align-items:baseline;padding:16px 18px;border-bottom:1px solid var(--line)}
 .board .bh b{font-size:19px;font-weight:700}.board .bh span{color:var(--mute);font-size:13.5px}
 .board .br{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:12px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
@@ -746,7 +746,7 @@ html{overflow-x:clip}
 .lp p.secsub{color:var(--ink2);font-size:16px;margin:0 0 28px;max-width:40em}
 .prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
 .price{position:relative;background:var(--panel);border:1px solid var(--line2);border-radius:18px;padding:26px 24px;display:flex;flex-direction:column}
-.price.hot{border-color:color-mix(in srgb,var(--accline) 60%,var(--line2));box-shadow:0 30px 80px rgba(0,0,0,.3)}
+.price.hot{border-color:color-mix(in srgb,var(--accline) 60%,var(--line2));box-shadow:0 10px 30px color-mix(in srgb,var(--ink) 10%,transparent)}
 .price.hot::before{content:"";position:absolute;left:24px;right:24px;top:-1px;height:4px;background:var(--accline);border-radius:0 0 4px 4px}
 .price .pn{font-weight:700;font-size:26px}.price .pd{color:var(--mute);font-size:14px;min-height:40px;margin:4px 0 14px}
 .price .pp{font-weight:700;font-size:48px;line-height:1}.price .pp small{font-size:15px;font-weight:600;color:var(--mute);}
@@ -2774,8 +2774,8 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 }
 </script>
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
-<script src="hub.js?v=4"></script>
-<script src="leagues.js?v=3"></script>
+<script src="hub.js?v=5"></script>
+<script src="leagues.js?v=4"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=1';t.defer=true;document.head.appendChild(t)}</script>
 </body>
 </html>

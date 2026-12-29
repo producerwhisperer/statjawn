@@ -16,7 +16,7 @@ async function J(u,ttl=6e5){
 const K=n=>n>=1e9?(n/1e9).toFixed(1).replace(/\.0$/,'')+'B':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e3?Math.round(n/1e3)+'K':String(Math.round(n));
 const pc=p=>p==null||isNaN(p)?'–':p<.01&&p>0?'<1%':p>.99&&p<1?'>99%':Math.round(p*100)+'%';
 const pts=d=>(d>0?'+':d<0?'−':'')+Math.abs(Math.round(d*100))+(Math.abs(Math.round(d*100))===1?' pt':' pts');
-const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' days ago'};
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':(d=>d+(d===1?' day ago':' days ago'))(Math.round(m/1440))};
 const etDate=(k=0)=>new Date(Date.now()+k*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
 const ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const SEC={sports:{n:'Sports',c:'var(--s-sp)',h:'#sports'},music:{n:'Music',c:'var(--s-mu)',h:'#music'},culture:{n:'Culture',c:'var(--s-cu)',h:'#culture'},markets:{n:'Markets',c:'var(--s-mk)',h:'#markets'}};

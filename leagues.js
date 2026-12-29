@@ -37,7 +37,7 @@ const STD={
 const etYMD=(k=0)=>new Date(Date.now()+k*864e5).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');
 const ymdShift=(d,k)=>{const t=new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8)+k);return t.getFullYear()+String(t.getMonth()+1).padStart(2,'0')+String(t.getDate()).padStart(2,'0')};
 const ymdLabel=d=>new Date(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6,8)).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-const ago=t=>{const m=Math.round((Date.now()-Date.parse(t))/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' hr ago':Math.round(m/1440)+' days ago'};
+const ago=t=>{const m=Math.round((Date.now()-Date.parse(t))/6e4);return m<60?Math.max(1,m)+' min ago':m<1440?Math.round(m/60)+' hr ago':(d=>d+(d===1?' day ago':' days ago'))(Math.round(m/1440))};
 const ext=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:t;
 const skel=n=>Array.from({length:n},()=>'<div class="hb-sk"></div>').join('');
 const offline=k=>C.WEB?`<p class="hb-none">Couldn't load this right now. Try again in a minute.</p>`
@@ -144,7 +144,7 @@ async function injuries(k,lg,el){
   $('#injQ').oninput=draw;$('#injS').onchange=draw;draw();
 }
 const stCls=s=>/out|injured reserve|^ir|suspen/i.test(s)?'dn':/day|question|doubt|probable/i.test(s)?'q':'';
-function inj(i,team){return `<div class="lg-ir"><span class="lg-st ${stCls(i.st)}">${esc(i.st)}</span><span class="hb-ct"><b>${ext(i.u,esc(i.n))} <small>${esc(i.pos)}${team?' · '+esc(i.team):''}</small></b><span>${esc(i.what||'')}${i.ret?` · expected back ${esc(new Date(i.ret+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}`:''}${i.d?` · updated ${esc(ago(i.d))}`:''}</span>${i.c?`<span class="lg-c">${esc(i.c)}</span>`:''}</span></div>`}
+function inj(i,team){return `<div class="lg-ir"><span class="lg-st ${stCls(i.st)}">${esc(i.st)}</span><span class="hb-ct"><b>${ext(i.u,esc(i.n))} <small>${esc(i.pos)}${team?' · '+esc(i.team):''}</small></b><span>${esc(String(i.what||'').replace(/\b(\w+) \1\b/gi,'$1'))}${i.ret&&!/question|doubt|day/i.test(i.st)?` · expected back ${esc(new Date(i.ret+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}))}`:''}${i.d?` · updated ${esc(ago(i.d))}`:''}</span>${i.c&&!/^(questionable|doubtful|out|ir|injured reserve|day-to-day|probable)$/i.test(i.c.trim())?`<span class="lg-c">${esc(i.c)}</span>`:''}</span></div>`}
 
 /* ---------- news ---------- */
 async function news(k,lg,el){

@@ -1165,6 +1165,7 @@ html .hx .hx-tick .tc::before{display:none}.rc b{flex:none}.tv{align-self:start}
 .rcd-g>div{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px 18px;padding:12px 0;border-top:1px solid var(--line);align-items:center}.rcd-g b{display:block;font-size:16.5px}.rcd-g small{font-size:13.5px;color:var(--ink2)}.rcd-g ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.rcd-g li{display:flex;gap:12px;align-items:center;font-size:16px;font-weight:650;line-height:1.3}.rcd-g em{flex:none;width:76px;text-align:center;font-style:normal;font-size:13px;font-weight:700;border-radius:999px;padding:4px 0;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--ink2)}.rcd-g em.rcd-tb{background:var(--sc);color:var(--panel);box-shadow:none}@media(max-width:760px){.rcd-g>div{grid-template-columns:1fr}}
 
 .rcd-x{list-style:none;margin:8px 0 0;padding:0}.rcd-x li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 146px;gap:6px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.rcd-x b{display:block;font-size:16.5px;line-height:1.3}.rcd-x small{font-size:13.5px;color:var(--ink2);font-weight:500}.rcd-x strong{font-size:19px;font-variant-numeric:tabular-nums}.rcd-xb{position:relative;height:22px;border-radius:6px;background:var(--panel2)}.rcd-xb i{display:block;height:100%;border-radius:6px;background:var(--good)}.rcd-x .n .rcd-xb i{background:var(--line2)}.rcd-xb:after{content:"";position:absolute;left:52.4%;top:-5px;bottom:-5px;width:2.5px;background:var(--ink)}.rcd-xk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink2);margin:8px 0 14px}.rcd-xk i{width:2.5px;height:18px;background:var(--ink);flex:none}@media(max-width:760px){.rcd-x li{grid-template-columns:minmax(0,1fr) auto}.rcd-xb{grid-column:1/-1;grid-row:2}}
+.rcd-g li small{display:block;font-weight:500}
 </style>
 <script>
 {
@@ -2149,7 +2150,7 @@ function wkBets(){
   const B=W()?.bets;if(!B)return `<div class="card empty">Top bets build with each slate update. Check back after the next refresh.</div>`;
   const only=S.ui.btMain??false;const keep=x=>!only||x.main;
   const top=B.picks.filter(p=>p.tier==='bet'&&keep(p)),lean=B.picks.filter(p=>p.tier==='lean'&&keep(p)),gap=B.picks.filter(p=>p.tier==='gap'&&keep(p));
-  const card=p=>`<div class="bet t-${p.tier}"><div class="bet-h"><b>${esc(p.pick)}</b><span class="sub">${esc(p.game)} · ${p.kind==='side'?'spread':'total'}${kicked(p.game)?' · <b>locked: game has kicked off</b>':''}</span><span class="bet-e">${p.edge.toFixed(1)}-pt edge</span></div><p>${esc(p.why)}</p>${p.flags.length?`<p class="bet-f">⚠ ${esc(p.flags.join(' · '))}.${p.flags.some(f=>/questionable| out/.test(f))?' A questionable QB keeps it off the top list.':''}</p>`:''}</div>`;
+  const card=p=>`<div class="bet t-${p.tier}"><div class="bet-h"><b>${esc(p.pick)}</b><span class="sub">${esc(p.game)} · ${p.kind==='side'?'spread':'total'}${kicked(p.game)?' · <b>locked: game has kicked off</b>':p.posted?` · posted ${esc(p.posted)}${p.now!=null&&p.now!==p.line?`, line now ${p.kind==='side'&&p.now>0?'+':''}${p.now===0?'even':p.now}`:''}`:''}</span><span class="bet-e">${p.edge.toFixed(1)}-pt edge</span></div><p>${esc(p.why)}</p>${p.flags.length?`<p class="bet-f">⚠ ${esc(p.flags.join(' · '))}.${p.flags.some(f=>/questionable| out/.test(f))?' A questionable QB keeps it off the top list.':''}</p>`:''}</div>`;
   const td=B.td.filter(keep).slice(0,10);
   const odds=v=>v>0?'+'+v:String(v);
   const ex=(()=>{const g=B.games.find(x=>x.id===top[0]?.game)||B.games.find(x=>x.main)||B.games[0];if(!g||!g.est)return '';
@@ -2163,7 +2164,7 @@ function wkBets(){
       <p><b>Example, ${esc(g.away)} @ ${esc(g.home)}:</b></p><ul class="hw">${side(g.away,g.home,false)}${side(g.home,g.away,true)}</ul>
       <p>Season-form line: ${esc(ln(g.m_spread))}, total ${g.m_total.toFixed(1)}. Market: ${esc(ln(g.spread))}, total ${g.total}. The difference is the edge.</p>
       <p class="note">What it can't see: injuries other than the QB, motivation, rest, travel and late news. The market prices all of it, which is why a gap of 6+ points is treated as a warning, not a pick. Touchdown chances use each player's carries, targets, goal-line work and snaps from this season and last, plus his team's expected points.</p></div>`})();
-  return `<p class="lede">Where the season-form line (a fair line built from each team's play this season, adjusted for QB changes and weather) disagrees with the betting market by 2.5 to 6 points, plus unders in 15+ mph wind and the likeliest touchdown scorers. We replayed these rules on 2013 to 2026 and kept only the kinds of bets that won. <a href="#record">See the test and our record</a>.</p>
+  return `<p class="lede">Where the season-form line (a fair line built from each team's play this season, adjusted for QB changes and weather) disagrees with the betting market by 2.5 to 6 points, plus unders in 15+ mph wind and the likeliest touchdown scorers. We replayed these rules on 2013 to 2026 and kept only the kinds of bets that won. A posted bet stays at the line we posted unless a starting quarterback changes. <a href="#record">See the test and our record</a>.</p>
    <div class="filters"><label class="chk"><input type="checkbox" id="btMain" ${only?'checked':''}> Main slate games only</label><span class="sub" style="align-self:center">Built ${esc(B.built||'')}</span></div>
    <div class="card"><h2>Top bets <span class="sub">${top.length}</span></h2>${top.map(card).join('')||'<p class="note">No game clears the bar this week: a spread gap of 2.5 to 6 points with no questionable quarterback, or an under in 15+ mph wind.</p>'}</div>
    ${ex}
@@ -2865,7 +2866,7 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 </script>
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
 <script src="pics.js?v=4"></script>
-<script src="hub.js?v=18"></script>
+<script src="hub.js?v=19"></script>
 <script src="leagues.js?v=9"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=1';t.defer=true;document.head.appendChild(t)}</script>
 <noscript><p>Stat Jawn has free NFL and NBA stats, game simulations, betting trends and pick checks, plus live scores, music charts, culture and prediction market odds. Turn on JavaScript to use it.</p></noscript>

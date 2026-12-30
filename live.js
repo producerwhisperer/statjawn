@@ -73,7 +73,7 @@
       const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'});
       const r=a=>a.matches('.lv-on')?0:a.matches('.lv-fin')?2:a.dataset.d<=day?1:3;
       const B=A.map((a,i)=>[r(a),i,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
-      if(B.some((a,i)=>a!==A[i]))B.forEach(a=>t.appendChild(a));
+      if(B.some((a,i)=>a!==A[i])){const top=t.scrollLeft<8;t.style.scrollSnapType='none';B.forEach(a=>t.appendChild(a));if(top)t.scrollLeft=0;setTimeout(()=>{if(top)t.scrollLeft=0;t.style.scrollSnapType=''},60)}
     });
     document.querySelectorAll('.ev[data-lg]').forEach(e=>{const D=e.dataset,g=cache[keyOf(D.lg,D.d)]?.[D.a+'@'+D.h];if(g?.state==='in')live=true});
     document.querySelectorAll('.hslate .hs-m').forEach(m=>{

@@ -42,7 +42,7 @@ def table(cols, rows, cls=""):
     return f'<div class="tb {cls}"><table><thead><tr>' + "".join(f'<th scope="col"{" class=l" if a else ""}>{c}</th>' for c, a in cols) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f'<td{" class=l" if cols[i][1] else ""}>{v}</td>' for i, v in enumerate(r)) + "</tr>" for r in rows) + "</tbody></table></div>"
 def bars(L, unit, avg=None):
     """L: [(label, value, hover)]"""
-    m = max([v for _, v, _ in L] + [1]); a = f'<i class="av" style="bottom:{100*avg/m:.1f}%"></i>' if avg else ""
+    m = max([v for _, v, _ in L] + [1]); a = f'<i class="av" style="bottom:calc((100% - 22px)*{avg/m:.4f})"></i>' if avg else ""
     return f'<div class="bars" role="img" aria-label="{E("; ".join(f"{h}: {v:.1f} {unit}" for _, v, h in L))}"><div class="pl">{a}' + "".join(f'<div title="{E(h)}: {v:.1f} {unit}"><b>{v:.0f}</b><i style="height:{max(0, 100*v/m):.1f}%"></i></div>' for _, v, h in L) + '</div><div class="xl">' + "".join(f"<span>{E(l)}</span>" for l, _, _ in L) + "</div></div>"
 def meter(v, good=True): return f'<span class="mt"><i style="width:{100*max(0, min(1, v)):.0f}%"></i></span>'
 MORE = [("/nfl/anytime-touchdowns/", "Anytime touchdown chances"), ("/nfl/fantasy-points-allowed/", "NFL fantasy points allowed"), ("/nba/defense-vs-position/", "NBA defense vs position"), ("/nfl/", "NFL"), ("/nba/", "NBA")]

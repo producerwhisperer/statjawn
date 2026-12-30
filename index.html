@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" data-theme-default="dark">
-<head><script>(()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{const x=new URL(typeof u==='string'?u:u.url,location.href);if(x.origin===location.origin&&/\.json$/.test(x.pathname)&&!(o&&o.cache))o={...(o||{}),cache:'no-cache'}}catch(e){}return f(u,o)};
+<head><script>(()=>{const h=(location.hash||"#home").slice(1).split("?")[0]||"home",k=h.slice(3).split("-")[0];document.documentElement.dataset.sport=/^(home|music|culture|markets|record|race)$/.test(h)?"hub":/^(sports|pricing|terms|privacy|overview)$/.test(h)?"both":h.startsWith("lg-")?(k==="nfl"||k==="nba"?k:"lg"):h.startsWith("nba")?"nba":"nfl"})()</script><script>(()=>{const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{const x=new URL(typeof u==='string'?u:u.url,location.href);if(x.origin===location.origin&&/\.json$/.test(x.pathname)&&!(o&&o.cache))o={...(o||{}),cache:'no-cache'}}catch(e){}return f(u,o)};
 if(!/(^|\.)statjawn\.com$/.test(location.hostname))return;const tag=()=>Promise.all([location.pathname,'week.json','nba.json','calls/index.json'].map(u=>f(u,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?r.headers.get('etag')||r.headers.get('last-modified'):Promise.reject()))).then(a=>a.join()).catch(()=>null);let t0=null,last=Date.now();addEventListener('load',()=>tag().then(t=>t0=t));
 document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-last<6e4)return;last=Date.now();const t=await tag();if(!t)return;if(!t0){t0=t;return}if(t!==t0&&!/picks|game$/.test(location.hash)&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||''))location.reload()})})()</script>
 <style>body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script>{let t="";try{t=localStorage.getItem("sbx_theme")||""}catch(e){}document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme:light)").matches?"light":"dark")}</script>
@@ -152,7 +152,7 @@ button,input,select{font:inherit;color:inherit}
 </style>
 <div class="shell" id="shell">
   <aside class="side" id="side"><input id="sq" type="search" placeholder="Search for any stat" aria-label="Search stats"><div id="sidelist"></div></aside>
-  <main id="main"><p style="color:var(--mute);padding:40px 0">Pulling the 2026 stat pack…</p></main>
+  <main id="main"><div class="ldg" role="status"><i></i><i></i><i></i><span>Loading Stat Jawn</span></div></main>
 </div>
 <footer class="foot"><div class="fi"><nav class="fpg" aria-label="Pages"><a href="https://statjawn.com/nfl/predictions/">NFL predictions</a><a href="https://statjawn.com/nfl/playoff-race/">Playoff race</a><a href="https://statjawn.com/nfl/teams/">NFL teams</a><a href="https://statjawn.com/nfl/players/">NFL players</a><a href="https://statjawn.com/nfl/anytime-touchdowns/">Anytime touchdowns</a><a href="https://statjawn.com/nfl/fantasy-points-allowed/">Fantasy points allowed</a><a href="https://statjawn.com/nba/predictions/">NBA predictions</a><a href="https://statjawn.com/nba/teams/">NBA teams</a><a href="https://statjawn.com/nba/players/">NBA players</a><a href="https://statjawn.com/nba/defense-vs-position/">NBA defense vs position</a></nav><div><b>Stat Jawn</b> · Stats on everything. The numbers don't care who you root for.<br><i>jawn</i> (n.): anything at all. <i>stat</i> (n.): proof.<br>Sports stats, simulations and pick checks, plus live numbers on music, culture and prediction markets.<br>NFL play-by-play and charting from nflverse; NBA box scores from ESPN via sportsdataverse; forecasts from the National Weather Service and Open-Meteo; charts from the iTunes Store; pageviews from Wikipedia; TV listings from TVmaze; market odds from Polymarket; player photos from Wikimedia Commons, credited under each one. Not affiliated with any league, team, chart, network, FanDuel, DraftKings or Polymarket.<br><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a></div>
 <div class="rg">Stat Jawn is a research tool, not a sportsbook, and nothing here is a guarantee. 21+ (18+ where permitted). If you or someone you know has a gambling problem, call 1-800-GAMBLER.</div></div></footer>
@@ -1196,6 +1196,9 @@ html .hx .hx-tick a{flex:0 0 calc((100% - 16px)/3)!important;min-width:0!importa
 @media(max-width:760px){html .pod{align-items:start}html .pod>:not(.p1){margin-top:8vw}}
 @media(max-width:760px){html .ch a{row-gap:0}html .ch a>em,html .ch a>img,html .ch a>.ch-i{grid-row:1/3;align-self:center}html .ch a>.ch-r{grid-column:3/-1;grid-row:2;max-width:none;text-align:left;align-self:start}html .ch a>span:not(.ch-r){grid-column:3/-1;grid-row:1;align-self:end}}
 @media(max-width:700px){html .tlg{display:grid!important;grid-template-columns:repeat(6,1fr);overflow:visible!important;border-radius:20px;width:100%;box-sizing:border-box}html[data-sport=hub] .tlg{display:none!important}html .tlg a{padding:0 2px!important;font-size:13px;min-height:30px}}
+.ldg{padding:24px 0;display:grid;gap:14px}.ldg i{display:block;height:44px;border-radius:12px;background:var(--panel2);max-width:62%}.ldg i+i{height:150px;max-width:none}.ldg i+i+i{height:220px}.ldg span{font-size:14px;color:var(--mute)}
+.tools.tms .tool::after{display:none}.tools.tms .tool::before{background:var(--tb);box-shadow:inset 0 0 0 3px var(--tt)}
+.inj-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:4px 28px;margin-top:10px}.inj-t{border-top:1px solid var(--line);padding:11px 0}.inj-t h4{margin:0 0 5px;font-size:16px}.inj-t ul{list-style:none;margin:0;padding:0}.inj-t li{display:flex;gap:9px;align-items:baseline;padding:3px 0;font-size:15px;line-height:1.35}.inj-t li .vtag{flex:none;min-width:32px;text-align:center;margin:0}.inj-t li small{color:var(--mute);font-size:13.5px}
 </style>
 <script>
 {
@@ -1572,7 +1575,7 @@ function recordStr(t,gl){let w=0,l=0,tie=0;gl.forEach(g=>{if(g.hs==null)return;c
 function teamsPage(){
   shell(true);const d=cur();
   $('#main').innerHTML=`<div class="crumb"><a href="#home">NFL</a> › Teams</div><h1>NFL team pages</h1><p class="lede">Offense and defense ranks, usage, fantasy points allowed and schedule with ATS results.</p>
-  <div class="tools">${Object.keys(TEAMS).sort((a,b)=>TEAMS[a].localeCompare(TEAMS[b])).map(t=>`<a class="tool" href="#team-${t}"><b>${esc(TEAMS[t])}</b><span>${t}${d.T[t]?' · '+recordStr(t,games().filter(g=>g.season===S.season&&g.type==='REG'&&(g.home===t||g.away===t))):''}</span></a>`).join('')}</div>`;
+  <div class="tools tms">${Object.keys(TEAMS).sort((a,b)=>TEAMS[a].localeCompare(TEAMS[b])).map(t=>`<a class="tool" style="${(c=>c?`--tb:${c.bg};--tt:${c.trim}`:'')(window.SJPic?.cols('nfl',t))}" href="#team-${t}"><b>${esc(TEAMS[t])}</b><span>${t}${d.T[t]?' · '+recordStr(t,games().filter(g=>g.season===S.season&&g.type==='REG'&&(g.home===t||g.away===t))):''}</span></a>`).join('')}</div>`;
 }
 
 /* ---------------- games / slate ---------------- */
@@ -1866,7 +1869,7 @@ function rDvP(d,isCur){
    ${isCur?`<label class="chk"><input type="checkbox" data-rchk="dvSlate" ${slate?'checked':''}> Week ${S.meta.current.slate_week} main slate only</label>`:''}</div>
    <div class="filters"><span class="sub" style="align-self:center">Softest first vs</span>${rchips('dvSort',[['','Team A–Z'],['QB','QB'],['RB','RB'],['WR','WR'],['TE','TE']],sk)}</div>
    <div class="tbox"><table class="tsl rt dvp"><thead><tr><th class="l">Defense</th>${slate?'<th class="l">Faces</th>':''}<th>vs QB</th><th>vs RB</th><th>vs WR</th><th>vs TE</th></tr></thead><tbody>
-   ${rows.map(x=>`<tr><td class="l main"><a href="#team-${esc(x.t.id)}">${tchip(x.t.id)}</a></td>${slate?`<td class="l">${x.opp?'vs '+esc(x.opp):''}</td>`:''}${['QB','RB','WR','TE'].map(p=>cell(p,x.t.id)).join('')}</tr>`).join('')}
+   ${rows.map(x=>`<tr><td class="l main"><a href="#team-${esc(x.t.id)}">${tchip(x.t.id,false)}</a></td>${slate?`<td class="l">${x.opp?'vs '+esc(x.opp):''}</td>`:''}${['QB','RB','WR','TE'].map(p=>cell(p,x.t.id)).join('')}</tr>`).join('')}
    </tbody></table></div>
    <p class="note">${S.site==='DK'?'DraftKings':'FanDuel'} points allowed per game to each position (switch scoring at the top). The small number is the rank: 1st = fewest allowed (toughest), 32nd = most allowed (softest). Last 3 and Last 5 are each defense's own last games. The same numbers live on the Fantasy points allowed pages.</p>`}
 
@@ -2099,7 +2102,7 @@ function wkSlate(){
     ${w.intel.notes.map(x=>`<div class="rule"><b>${esc(x[0])}</b>${esc(x[1])}</div>`).join('')}
     <p class="note">${esc(w.intel.sources)}</p>`:'<p class="note">Not loaded yet.</p>'}
    </div></div>
-  <div class="card"><h2>Weather</h2>${(w.weather||[]).map(x=>`<div class="rule"><span class="wx ${x[2]}">${esc(x[0].replace('@',' @ '))}</span> ${esc(x[1])}. ${esc(x[3])}</div>`).join('')}<p class="note">${esc(w.weatherNote||'')} <a href="#weather">Hour-by-hour forecasts for every stadium</a></p></div>`;
+  <div class="card"><h2>Weather</h2>${(w.weather||[]).map(x=>`<div class="rule"><span class="wx ${x[2]}">${esc(x[0].replace('@',' @ '))}</span> ${esc(x[1])}. ${esc(x[3])}</div>`).join('')}<p class="note">${esc(w.weatherNote||'')} ${(w.weather||[]).length?`<a href="#weather">Hour-by-hour forecasts for every stadium</a>`:''}</p></div>`;
 }
 function wkTips(){
   const gs=mainGames();
@@ -2331,7 +2334,7 @@ const FAQ=[['Which sports do you cover?','The NFL and NBA get the full treatment
 function faqBlock(){return `<div class="faq">${FAQ.filter(([q])=>!(WEB||FREE)||!/cancel|plan|price|member/i.test(q)).map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>`}
 function bindBill(re){document.querySelectorAll('[data-bill]').forEach(b=>b.onclick=()=>{S.ui.bill=b.dataset.bill;re()})}
 /* ---- Jawnball (members' game) ---- */
-const CITY={ARI:['Arizona','ARI'],ATL:['Atlanta','ATL'],BAL:['Baltimore','BAL'],BUF:['Buffalo','BUF'],CAR:['Carolina','CAR'],CHI:['Chicago','CHI'],CIN:['Cincinnati','CIN'],CLE:['Cleveland','CLE'],DAL:['Dallas','DAL'],DEN:['Denver','DEN'],DET:['Detroit','DET'],GB:['Green Bay','GB'],HOU:['Houston','HOU'],IND:['Indianapolis','IND'],JAX:['Jacksonville','JAX'],KC:['Kansas City','KC'],LA:['Los Angeles 1','LA1'],LAC:['Los Angeles 2','LA2'],LV:['Las Vegas','LV'],MIA:['Miami','MIA'],MIN:['Minnesota','MIN'],NE:['New England','NE'],NO:['New Orleans','NO'],NYG:['New York 1','NY1'],NYJ:['New York 2','NY2'],PHI:['Philadelphia','PHI'],PIT:['Pittsburgh','PIT'],SEA:['Seattle','SEA'],SF:['San Francisco','SF'],TB:['Tampa Bay','TB'],TEN:['Tennessee','TEN'],WAS:['Washington','WAS']};
+const CITY={ARI:['Arizona','ARI'],ATL:['Atlanta','ATL'],BAL:['Baltimore','BAL'],BUF:['Buffalo','BUF'],CAR:['Carolina','CAR'],CHI:['Chicago','CHI'],CIN:['Cincinnati','CIN'],CLE:['Cleveland','CLE'],DAL:['Dallas','DAL'],DEN:['Denver','DEN'],DET:['Detroit','DET'],GB:['Green Bay','GB'],HOU:['Houston','HOU'],IND:['Indianapolis','IND'],JAX:['Jacksonville','JAX'],KC:['Kansas City','KC'],LA:['LA Rams','LAR'],LAC:['LA Chargers','LAC'],LV:['Las Vegas','LV'],MIA:['Miami','MIA'],MIN:['Minnesota','MIN'],NE:['New England','NE'],NO:['New Orleans','NO'],NYG:['NY Giants','NYG'],NYJ:['NY Jets','NYJ'],PHI:['Philadelphia','PHI'],PIT:['Pittsburgh','PIT'],SEA:['Seattle','SEA'],SF:['San Francisco','SF'],TB:['Tampa Bay','TB'],TEN:['Tennessee','TEN'],WAS:['Washington','WAS']};
 function gameTeams(){const d=cur(),tc=d.t_cols,nT=tc.length,ix=c=>tc.indexOf(c);const o=(r,c)=>r[6+ix(c)]||0,df=(r,c)=>r[6+nT+ix(c)]||0;
   const T=Object.keys(CITY).map(code=>{const rows=(d.T[code]?.rows||[]).filter(r=>r[4]!=null);const g=rows.length||1,sum=f=>rows.reduce((a,r)=>a+f(r),0);
     const ru=sum(r=>o(r,'ru')),db=sum(r=>o(r,'db')),dpl=sum(r=>df(r,'plays'));
@@ -2417,7 +2420,7 @@ async function gamePage(){shell(true);const M=$('#main');
   if(location.hash!=='#game')return;
   SJGame.mount($('#jbroot'),{teams:gameTeams(),season:S.season});
 }
-function legalPage(k){shell(true);const upd='December 6, 2026';
+function legalPage(k){shell(true);const upd='December 29, 2026';
  const T={terms:['Terms of use',`
 <p>These terms cover your use of Stat Jawn (the website, the weekly DFS hub, the research boards and Jawnball). By using the site you agree to them.</p>
 <h2>What Stat Jawn is</h2><p>Stat Jawn is a research tool. It shows NFL and NBA statistics, our own projections, simulations, pick checks and graded calls. It is not a sportsbook, it does not take bets or contest entries, and it is not affiliated with the NFL, the NBA, any team, FanDuel or DraftKings. City names in Jawnball are used for fun; no team names, logos or marks are used.</p>
@@ -2431,7 +2434,7 @@ ${WEB||FREE?'<h2>Free to use</h2><p>Stat Jawn is free right now. There are no ac
 <p>Short version: we keep as little about you as we can, and we never sell it.</p>
 <h2>What stays on your device</h2><p>Your watchlist, settings (season, site, theme, Jawnball colors and difficulty) and which news you've already seen are saved in your browser only. Clearing your browser data removes them.</p>
 ${WEB||FREE?'<h2>No accounts</h2><p>There are no accounts or payments, so we don\'t collect your email or any billing details.</p>':'<h2>What we keep when you have an account</h2><p>Your email, your plan and your billing status. Payments are handled by our payment processor; we never see or store your full card number.</p>'}
-<h2>Files you upload</h2><p>Salary and entry files you upload are used to build that week's projections, simulations and lineup check, and aren't shared with anyone.</p>
+${WEB?"<h2>Lineups you check</h2><p>Lineups, props and files you paste or open in Check my picks are read inside your browser. They aren't sent to us or anyone else.</p>":"<h2>Files you upload</h2><p>Salary and entry files you upload are used to build that week's projections, simulations and lineup check, and aren't shared with anyone.</p>"}
 <h2>Player photos</h2><p>Photos on player pages load from Wikimedia, so your browser asks Wikidata and Wikimedia Commons for them, and they see the request like any website visit. Each photo belongs to its photographer and is used under the free licence shown under it. Jersey tiles are our own drawings. If you own a photo or are in one and want it gone, tell us and we'll remove it.</p><h2>What we don't do</h2><p>We don't sell or rent your information, and we don't run third-party advertising trackers. The site loads fonts and a spreadsheet library from public code CDNs, which see a normal web request.</p>
 ${WEB||FREE?'':'<h2>Your choices</h2><p>You can ask us to export or delete your account data at any time, and cancel your plan from your account.</p>'}`]}[k];
  $('#main').innerHTML=`<div class="lp legal" style="padding-top:30px;max-width:72ch"><h1 class="big" style="font-size:clamp(34px,4.5vw,52px)">${T[0]}</h1><p class="sub2" style="margin-top:6px">Last updated ${upd}</p><div class="prose">${T[1]}</div>
@@ -2524,7 +2527,7 @@ async function nbaPage(h){shell(true);const M=$('#main');
   if(!S.nba||!window.SJNBA)M.innerHTML='<p style="color:var(--mute);padding-top:20px">Pulling tonight’s NBA numbers…</p>';
   window.SJNBAload=loadJS;try{await loadNBA()}catch(e){M.innerHTML='<p>The NBA numbers didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
   if((location.hash||'#home').slice(1)!==h)return;await SJNBA.page(M,h,{S,esc,store,normName});renderRail()}
-function loadNBA(){return S._nbaL||(S._nbaL=Promise.all([window.SJNBA?0:loadJS('nba.js?v=7'),S.nba?0:fetch('nba.json').then(r=>r.json()).then(j=>S.nba=j)]).then(()=>{if(WEB&&window.SJLeagues?.guardNBA)SJLeagues.guardNBA(S)}).catch(e=>{S._nbaL=null;throw e}))}
+function loadNBA(){return S._nbaL||(S._nbaL=Promise.all([window.SJNBA?0:loadJS('nba.js?v=8'),S.nba?0:fetch('nba.json').then(r=>r.json()).then(j=>S.nba=j)]).then(()=>{if(WEB&&window.SJLeagues?.guardNBA)SJLeagues.guardNBA(S)}).catch(e=>{S._nbaL=null;throw e}))}
 async function route(){
   const h=(location.hash||'#home').slice(1);if((WEB||FREE)&&(h==='pricing'||h==='plans')){location.replace('#home');return}setSport(h);
   if(window.SJLeagues&&SJLeagues.isLg(h)){if(window.SJGame)SJGame.stop();shell(true);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));await SJLeagues.page(h,{WEB});window.scrollTo(0,0);return}
@@ -2895,7 +2898,7 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 }
 </script>
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
-<script src="pics.js?v=4"></script>
+<script src="pics.js?v=5"></script>
 <script src="hub.js?v=22"></script>
 <script src="leagues.js?v=9"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=1';t.defer=true;document.head.appendChild(t)}</script>

@@ -11,7 +11,7 @@
   const FIX={nfl:{LAR:'LA',WSH:'WAS'},nba:{}};
   const esc=x=>String(x??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
   const cache={};let lastAt=0,timer=null,bad=false;
-  const SEL='.tick a[data-lg],.nb-g[data-lg],.ev[data-lg]',keyOf=(lg,d)=>lg+'|'+(lg==='nba'?d||'':'');
+  const SEL='.tick a[data-lg],.nb-g[data-lg],.ev[data-lg],.pd[data-lg]',keyOf=(lg,d)=>lg+'|'+(lg==='nba'?d||'':'');
   // the home page's big game reads its score from here
   window.SJLive={get:(lg,d,a,h)=>cache[keyOf(lg,d)]?.[a+'@'+h]};
 
@@ -75,7 +75,7 @@
       const B=A.map((a,i)=>[r(a),i,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
       if(B.some((a,i)=>a!==A[i])){const top=t.scrollLeft<8;t.style.scrollSnapType='none';B.forEach(a=>t.appendChild(a));if(top)t.scrollLeft=0;setTimeout(()=>{if(top)t.scrollLeft=0;t.style.scrollSnapType=''},60)}
     });
-    document.querySelectorAll('.ev[data-lg]').forEach(e=>{const D=e.dataset,g=cache[keyOf(D.lg,D.d)]?.[D.a+'@'+D.h];if(g?.state==='in')live=true});
+    document.querySelectorAll('.ev[data-lg],.pd[data-lg]').forEach(e=>{const D=e.dataset,g=cache[keyOf(D.lg,D.d)]?.[D.a+'@'+D.h];if(g?.state==='in')live=true});
     document.querySelectorAll('.hslate .hs-m').forEach(m=>{
       let s=m.querySelector('.lv-stamp');
       const has=m.closest('.hslate').querySelector('.tick a.lv-on,.tick a.lv-fin');

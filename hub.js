@@ -470,7 +470,7 @@ function potdHTML(N,ns,o={}){
    <div class="pd-a" style="background:${c.bg};color:${c.ink};--tr:${c.trim}"><span class="pd-w" aria-hidden="true">${esc(x.t||h)}</span><p class="pd-k">${x.d===day?'Pick of the day':'Our last pick of the day'}</p><${H}>${esc(x.pick)}</${H}><p class="pd-g">${x.sp==='nba'?'':`${tnm('nfl',a)} at ${tnm('nfl',h)}. `}${pdDay(x.d)}, ${t12(x.tip.slice(11,16))} ${+x.tip.slice(11,13)>11?'PM':'AM'} ET</p>${x.sp==='nba'?'':`<p class="pd-g">${pdSay(x)}</p>`}
     ${man?`<figure class="ev-f pd-f" data-ph="${x.sp}|${esc(man.e||'')}"><div class="ev-j">${man.j}</div><figcaption><b>${esc(man.n)}</b><span>${man.s}</span><small></small></figcaption></figure>`:''}</div>
    <div class="pd-b"><div class="pd-c">${CF.big(l)}${w!=null?`<p><b>${pct(w)}</b> chance to win</p>`:''}</div><p class="pd-lv" hidden></p>
-    ${al.length?`<p class="pd-x"><b>${al.map(esc).join(', ')} ${al.length>1?'are':'is'} out.</b> That news came after we posted this.</p>`:''}
+    ${al.length?`<p class="pd-x"><b>${al.map(n=>{const t=x.sp==='nba'&&(N.players||[]).find(p=>p.name===n)?.team;return esc(n)+(t?` (${tnm('nba',t)})`:'')}).join(', ')} ${al.length>1?'are':'is'} out.</b> That news came after we posted this.</p>`:''}
     <ul class="pd-y">${x.why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.risk?`<p class="pd-r"><b>Watch:</b> ${esc(x.risk)}</p>`:''}
     <p class="pn-s pd-p">${pdProof(x)} ${rec} ${x.was?`Changed at ${esc(x.at)} from ${esc(x.was)}, after news. `:''}${o.full?'':'<a href="#potd">Every pick, and how we choose</a>'}</p></div></section>`}
 function potdOn(M){const e=M.querySelector('.pd[data-lg]');if(!e)return;

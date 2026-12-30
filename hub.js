@@ -83,7 +83,7 @@ async function home(M){
   const sx=(k,t,href,go,body,c)=>`<section class="sx" style="--sc:${c||SEC[k].c}"><header class="sx-h"><h2>${t}</h2><i></i>${href?`<a href="${href}">${go}</a>`:''}</header>${body}</section>`,sk='<div class="hx-sk"></div>';
   M.innerHTML=`<div class="hb hx nofold">
   <div class="hx-top"><h1>Stats on everything.</h1><nav aria-label="Start here"><a class="hm-cta" href="#picks">Check my picks</a><a href="#nba-sims">NBA sims</a><a href="#gamesims">NFL sims</a><a href="#mood">Player mood</a></nav></div>
-  <div class="tick hx-tick" id="hxTick" role="group" aria-label="Games. Pick one to see it below">${'<div class="hx-sk" style="height:84px;min-width:138px"></div>'.repeat(9)}</div>
+  <div class="tick hx-tick" id="hxTick" role="group" aria-label="Games. Pick one to see it below">${'<div class="hx-sk" style="height:84px;min-width:138px"></div>'.repeat(9)}</div><p class="tk-h">Swipe the scores for more games.</p>
   <section class="ev" id="hxEv" aria-live="polite">${sk}</section>
   ${sx('sports','The board','#sports','Open Sports',`<div class="hx-2"><div class="pn" id="hxBoard">${sk}</div><div class="hx-col"><div class="pn" id="hxOdds">${sk}</div><div class="pn" id="hxRec">${sk}</div></div></div>`)}
   ${sx('sports','Storylines','#mood','Mood, bonuses, revenge games',`<div class="hx-3"><div class="pn" id="hxBonus">${sk}</div><div class="pn" id="hxRev">${sk}</div><div class="pn" id="hxMood">${sk}</div></div><div id="hxNews"></div>`,'var(--rust)')}

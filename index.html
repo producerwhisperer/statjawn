@@ -2218,7 +2218,7 @@ function wkBets(){
       <p class="note">What it can't see: injuries other than the QB, motivation, rest, travel and late news. The market prices all of it, which is why a gap of 6+ points is treated as a warning, not a pick. Touchdown chances use each player's carries, targets, goal-line work and snaps from this season and last, plus his team's expected points.</p></div>`})();
   return `<p class="lede">Where the season-form line (a fair line built from each team's play this season, adjusted for QB changes and weather) disagrees with the betting market by 2.5 to 6 points, plus unders in 15+ mph wind and the likeliest touchdown scorers. We replayed these rules on 2013 to 2026 and kept only the kinds of bets that won. A posted bet stays at the line we posted unless a starting quarterback changes. <a href="#record">See the test and our record</a>.</p>
    <div class="filters"><label class="chk"><input type="checkbox" id="btMain" ${only?'checked':''}> Main slate games only</label><span class="sub" style="align-self:center">Built ${esc(B.built||'')}</span></div>
-   <div class="card"><h2>Top bets <span class="sub">${top.length}</span></h2>${top.map(card).join('')||'<p class="note">'+(W().week>18?'We don’t bet playoff spreads. Our rule went 27‑29 on them since 2013, so we show the numbers and pass. ':'')+'No game clears the bar this week: a spread gap of 2.5 to 6 points with no questionable quarterback, or an under in 15+ mph wind.</p>'}</div>
+   <div class="card"><h2>Top bets <span class="sub">${top.length}</span></h2>${top.map(card).join('')||'<p class="note">'+(W().week>18?'No playoff spread bets. Here are the numbers. ':'')+'No game clears the bar this week: a spread gap of 2.5 to 6 points with no questionable quarterback, or an under in 15+ mph wind.</p>'}</div>
    ${ex}
    <div class="card"><h2>Anytime touchdown: top 10 <span class="sub">chance to score and fair odds</span></h2><div class="tbox rtb"><table class="tsl rt"><thead><tr><th>#</th><th class="l">Player</th><th class="l">Game</th><th>TD chance</th><th>Fair odds</th><th>xTD/G</th><th>TDs</th></tr></thead><tbody>
     ${td.map((x,i)=>`<tr><td class="num">${i+1}</td><td class="l main">${plink(x.name,x.team)}<span class="sub">${esc(x.pos)} · ${esc(x.team)}${x.q?' · Q':''}</span></td><td class="l">${esc(x.game)}</td><td class="num main">${Math.round(100*x.p_td)}%</td><td class="num">${odds(x.fair)}</td><td class="num">${x.xtd_g.toFixed(2)}</td><td class="num">${x.season_td}<span class="sub">in ${x.g} G</span></td></tr>`).join('')}</tbody></table></div>
@@ -2673,9 +2673,9 @@ const HELP={
   ['Season-form line','A fair line built only from the teams\' play this season. Each team\'s expected points average two guesses: points scored vs the opponent\'s points allowed, and offense EPA per play vs the opponent\'s EPA allowed (60% season, 40% last 5), plus 0.75 points for home field. Then it adjusts for a quarterback change and for weather.'],
   ['QB adjustment','When the expected starter isn\'t the QB the season numbers came from, the team gains or loses the difference in their EPA per dropback (this season plus half of last, pulled toward backup level for small samples) times the team\'s dropbacks per game, capped at 7 points.'],
   ['Weather','Points off the total for wind over 10 mph (0.15 a mph), gusts over 20 (0.08 a mph), rain (1.5) and snow (up to 2). Domes and closed roofs get nothing.'],
-  ['Top bet vs lean','A top bet needs 2.5–6 points of edge on a side or 3–6 on a total, with no questionable starting QB in the game. Smaller edges, and games with a questionable QB, are leans.'],
+  ['Top bet vs lean','A top bet is a spread where our line is 2.5 to 6 points off the odds, or an under in an outdoor game with 15+ mph wind, with no questionable starting QB. A lean passes the same test but comes with a question mark, such as a questionable quarterback, a final-week game or a playoff game.'],
   ['Big gaps','When the season-form line is 6+ points off the market, the market usually knows something (an injury, a QB, motivation). Those are listed separately and not recommended, but they\'re graded too.'],
-  ['Anytime TD','Expected TDs per game from goal-line and red-zone usage (60% season, 40% last 5), scaled by the team\'s Vegas implied total. Fair odds are the break-even price: bet only when the book pays more.'],
+  ['Anytime TD','The chance he scores a rushing or receiving touchdown. It uses his carries, targets, goal-line work and snaps from this season and last, with recent games counting more, how many points his team is expected to score, and which teammates are out. Fair odds are the break-even price for that chance.'],
   ['Graded','Every pick is frozen before kickoff and graded Tuesday in Research › Call tracker.']]],
  story:['Slate Story','The slate told game by game, written to read or listen to, with what changes between FanDuel and DraftKings at the end.',[]],
  matchups:['Matchups','Each game\'s offense against the opposing defense, ranked on the season to date.',[
@@ -2918,7 +2918,7 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 </script>
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
 <script src="pics.js?v=5"></script>
-<script src="hub.js?v=24"></script>
+<script src="hub.js?v=25"></script>
 <script src="leagues.js?v=11"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=3';t.defer=true;document.head.appendChild(t)}</script>
 <noscript><p>Stat Jawn has free NFL and NBA stats, game simulations, betting trends and pick checks, plus live scores, music charts, culture and prediction market odds. Turn on JavaScript to use it.</p></noscript>

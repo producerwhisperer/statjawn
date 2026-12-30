@@ -204,7 +204,7 @@ let spT=0;
 async function sports(M){
   const S=C.S,w=S.week||{},sw=S.meta?.current?.slate_week,off=new Set([...(w.out_names||[]),...(w.ir_names||[])]);
   M.innerHTML=page('sports','Sports','Every score, every league, and what our numbers say before the game starts.',`<div class="px-n"><b>&nbsp;</b><span>Counting today’s games…</span></div>`,`
-   <nav class="px-nav" aria-label="Sports pages"><a href="#week">NFL Week ${sw}</a><a href="#nba">NBA tonight</a><a href="#picks">Check my picks</a><a href="#nba-sims">NBA sims</a><a href="#gamesims">NFL sims</a><a href="#mood">Player mood</a><a href="#bonuses">Bonus watch</a></nav>
+   <nav class="px-nav" aria-label="Sports pages"><a href="#week">NFL Week ${sw}</a>${C.S.week?.stakes&&C.S.week.week<=18?'<a href="#race">Playoff race</a>':''}<a href="#nba">NBA tonight</a><a href="#picks">Check my picks</a><a href="#nba-sims">NBA sims</a><a href="#gamesims">NFL sims</a><a href="#mood">Player mood</a><a href="#bonuses">Bonus watch</a></nav>
    ${sx('sports','Scoreboard','','',`<div id="spB">${sk(260)}</div>`)}
    ${sx('sports','Who wins','#nba-sims','Watch the sims',`<div class="hx-2 ev2"><div class="pn" id="spW">${sk(320)}</div><div class="pn" id="spR">${sk(320)}</div></div>`)}
    ${sx('sports','Season leaders','#all-stats','Every NFL stat',`<div class="pn" id="spL">${sk(260)}</div>`)}
@@ -381,6 +381,24 @@ async function record(M){
     recT=k;onTabs(E,show)};
   if(wk.length)await show(TB.some(t=>t[0]===recT)?recT:wk[0].season+'-'+wk[0].week);else $('#rkM').innerHTML='<p class="pn-s">The first graded week shows here on Tuesday.</p>';
 }
+
+/* ---------- playoff race: what every team is playing for ---------- */
+function race(M){
+  const w=C.S.week,K=w?.stakes?.teams;if(!K||w.week>18){M.innerHTML=page('sports','Playoff race','The regular season is over.','','<p class="pn-s">This page comes back next season. <a href="#week">See this week’s playoff games</a>.</p>');return}
+  const CF={A:'BUF MIA NE NYJ BAL CIN CLE PIT HOU IND JAX TEN DEN KC LV LAC'.split(' ')},nm=t=>tnm('nfl',t),P=v=>v>=.995&&v<1?'99%+':v>0&&v<.01?'<1%':Math.round(v*100)+'%',rc=r=>{const w=Math.floor(r[0]),t=r[0]%1?1:0;return t?`${w}‑${r[1]-w-1}‑1`:`${w}‑${r[1]-w}`};
+  const G={};w.games.forEach(g=>{G[g.away]={g,o:g.home,at:1};G[g.home]={g,o:g.away}});
+  const what=(t,v)=>{const up=(a,b)=>Math.abs(a-b)>=.015;if(!G[t]||G[t].g.played)return ['This week',null];
+    if(v.k==='locked')return ['Playoff seed is set',null];
+    if(up(v.one_w,v.one_l)&&v.one>0&&v.in===1&&Math.abs(v.one_w-v.one_l)>=Math.abs(v.div_w-v.div_l)-.001)return ['Chance at the top seed',v.one_w,v.one_l];
+    if(up(v.div_w,v.div_l)&&v.div<1&&(v.in===1||v.div_w-v.div_l>=v.in_w-v.in_l-.001))return ['Chance to win the division',v.div_w,v.div_l];
+    if(v.in<1&&up(v.in_w,v.in_l))return ['Chance to make the playoffs',v.in_w,v.in_l];return ['Playing for a better seed',null]};
+  const row=([t,v])=>{const [n,a,b]=what(t,v),g=G[t];return `<li class="rce"><a href="#team-${t}"><b>${nm(t)}</b><small>${rc(v.rec)}${g?`, ${g.g.played?'played':'plays'} ${g.at?'at ':''}${nm(g.o)}`:''}</small></a><span class="rce-q" role="img" aria-label="${P(v.in)} to make the playoffs"><i style="width:${v.in*100}%"></i></span><strong>${v.in===1?'In':P(v.in)}</strong><span class="rce-w"><small>${n}</small>${a!=null?`<span><em>Win ${P(a)}</em><em class="l">Lose ${P(b)}</em></span>`:''}</span></li>`};
+  const conf=(c,n)=>{const A=Object.entries(K).filter(([t])=>CF.A.includes(t)===(c==='A')),L=A.filter(x=>x[1].k!=='out').sort((a,b)=>b[1].in-a[1].in||b[1].one-a[1].one||b[1].div-a[1].div||b[1].rec[0]-a[1].rec[0]),O=A.filter(x=>x[1].k==='out').sort((a,b)=>b[1].rec[0]-a[1].rec[0]);
+    return sx('sports',n,'','',`<div class="pn"><p class="rce-k" aria-hidden="true"><span>Team</span><span>Chance to make the playoffs</span><span>What this week’s game changes</span></p><ul class="rce-u">${L.map(row).join('')}</ul>${O.length?`<p class="rce-o"><b>Out of the race</b> ${O.map(([t])=>`<a href="#team-${t}">${nm(t)}</a>`).join(', ')}</p>`:''}</div>`)};
+  const a=Object.values(K),n=k=>a.filter(v=>k(v)).length;
+  M.innerHTML=page('sports','Playoff race',`What every team is playing for in Week ${w.week}.`,`<div class="rcd-h"><div><b>${n(v=>v.in===1)}</b><span>are in</span></div><div><b>${n(v=>v.k==='race')}</b><span>still fighting</span></div><div><b>${n(v=>v.k==='out')}</b><span>are out</span></div></div>`,
+   `${conf('A','AFC')}${conf('N','NFC')}${sx('sports','When stars sit out','','',`<div class="pn"><p class="pn-s">How often regular starters sat out or left early in the last week of the season, 2015 to 2025.</p><ul class="rcd-x rce-x">${[['Playoff seed already set',73,112],['In, with little left to gain',38,126],['Out of the race',19,753],['Still fighting for a spot',15,300]].map(([n,p,k],i)=>`<li class="${i<2?'y':'n'}"><span><b>${n}</b><small>${k} regulars</small></span><span class="rcd-xb" role="img" aria-label="${p} percent"><i style="width:${p}%"></i></span><strong>${p}%</strong></li>`).join('')}</ul><p class="pn-s">This is a last-week effect. A week earlier, regulars played about as normal no matter what their team had at stake.</p></div>`)}<p class="pn-s rce-f">We play out the rest of the season ${(w.stakes.n||20000).toLocaleString()} times using the betting lines and the NFL’s tiebreakers. “In” and “out” mean it came out that way every time. Updated with each NFL refresh.</p>`);
+}
 function callBtn(e,r){const on=calls().some(c=>c.mid===r.mid&&c.i===r.i);
   const d={mid:r.mid,i:r.i,label:e.multi?(e.title+': '+r.label):(r.label+': '+e.title),title:e.title,slug:e.slug,p0:r.p};
   return `<button class="hb-cb${on?' on':''}" data-call='${esc(JSON.stringify(d))}' aria-pressed="${on}">${on?'Called':'Call it'}</button>`}
@@ -405,8 +423,8 @@ async function renderCalls(){
 }
 
 /* ---------- entry ---------- */
-H.isHub=h=>h===''||h==='home'||h==='record'||h==='sports'||h==='music'||h==='culture'||h==='markets';
-H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);clearTimeout(spT);if(h==='sports')return sports(M);if(h==='record')return record(M);
+H.isHub=h=>h===''||h==='home'||h==='record'||h==='race'||h==='sports'||h==='music'||h==='culture'||h==='markets';
+H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);clearTimeout(spT);if(h==='sports')return sports(M);if(h==='record')return record(M);if(h==='race')return race(M);
   if(h==='music')return music(M);if(h==='culture')return culture(M);if(h==='markets')return markets(M);return home(M)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&location.hash==='#markets'&&$('#mkList'))markets($('#main'),true)});
 

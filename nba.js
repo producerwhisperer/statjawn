@@ -25,7 +25,7 @@ function tonight(M){const n=N(),G=n.slate.games;const site=store.get('nbaSite','
   const P=n.players.filter(p=>p.proj).sort((a,b)=>b.proj[site]-a.proj[site]);
   const onSlate=p=>G.some(g=>g.away===p.team||g.home===p.team);const out=n.players.filter(p=>(p.status||p.inj)&&onSlate(p)&&p.min>=15).sort((a,b)=>(a.status.startsWith('Out tonight')?0:p_q(a))-(b.status.startsWith('Out tonight')?0:p_q(b))||b.min-a.min);
   const mx=x=>x>=1.06?'up':x<=.94?'dn':'';
-  const card=g=>{const a=T(g.away),h=T(g.home),fav=g.line>0?g.home:g.away;return `<div class="nb-g"><div class="nb-gt">${esc(tip(g.tip))} ET${g.tv?` · ${esc(g.tv)}`:''}</div>
+  const card=g=>{const a=T(g.away),h=T(g.home),fav=g.line>0?g.home:g.away;return `<div class="nb-g" data-lg="nba" data-d="${esc(g.tip.slice(0,10))}" data-a="${esc(g.away)}" data-h="${esc(g.home)}" data-line="${g.line}"><div class="nb-gt"><span class="nb-st">${esc(tip(g.tip))} ET</span><span>${g.tv?esc(g.tv):''}</span><span class="pj">Projected</span></div>
     <div class="nb-tm"><b>${esc(a.short||g.away)}</b><span>${esc(rec(g.away))}${g.b2b[0]?' · 2nd night':''}</span><em>${f1(g.proj[0])}</em></div>
     <div class="nb-tm"><b>${esc(h.short||g.home)}</b><span>${esc(rec(g.home))}${g.b2b[1]?' · 2nd night':''}</span><em>${f1(g.proj[1])}</em></div>
     <div class="nb-gm">${g.mkt?`Market ${esc(g.mkt.spread<=0?g.home:g.away)} −${Math.abs(g.mkt.spread)} · total ${g.mkt.total}<br>`:''}Stat Jawn line ${esc(fav)} −${Math.abs(g.line).toFixed(1)} · total ${g.total.toFixed(1)} · pace ${g.pace}</div></div>`};

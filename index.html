@@ -1208,6 +1208,15 @@ html .rcd-sw{margin:18px 0 18px!important}.rcd-sw a{font-size:15.5px;font-weight
 .rcd-nt{display:grid;margin-top:6px}.rcd-nt button{font:inherit;color:var(--ink);background:none;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;padding:10px 0;cursor:pointer;min-height:44px}.rcd-nt button:hover b{text-decoration:underline}.rcd-nt b{font-size:15.5px}.rcd-nt small{font-size:14.5px;font-weight:650;color:var(--ink2)}.rcd-nt span{display:flex;gap:4px;flex-wrap:wrap}.rcd-nt i{font-style:normal;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:800}.rcd-nt i.w{background:var(--good);color:var(--panel)}.rcd-nt i.l{box-shadow:inset 0 0 0 2px var(--bad);color:var(--bad)}
 .nb-rec{font-size:15.5px;margin:0 0 14px;color:var(--ink2)}.nb-rec a{font-weight:700}
 @media(max-width:760px){.rcd-pl a{grid-template-columns:1fr}.rcd-pp{gap:6px 18px}.rcd-pp b{font-size:38px}}
+
+/* live scores, second pass */
+.pj{display:block;font-size:12px;color:var(--mute);font-weight:600}
+html .hx .hx-tick a:not(.lv-on):not(.lv-fin) .sc{color:var(--mute);font-weight:600}
+.nb-gt{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.nb-gt .nb-st{font-weight:700;color:var(--ink2)}.nb-gt .pj{margin-left:auto;font-size:13px}
+.nb-g.lv-on{box-shadow:inset 0 0 0 1px color-mix(in srgb,#2fbf71 55%,transparent)}.nb-tm em.lv-l{color:var(--mute)}
+.nb-lv{margin:6px 0 8px;font-size:14px;line-height:1.45;color:var(--ink2)}.nb-lv .up{color:var(--good)}.nb-lv .dn{color:var(--bad)}.nb-lv a{white-space:nowrap;margin-left:6px}.nb-lv b{white-space:nowrap}
+.ev-lv{position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);margin:0;padding:6px 13px;border-radius:999px;background:var(--panel);color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
+@media(max-width:760px){.ev-lv{top:9px;font-size:13px;padding:4px 10px}}
 </style>
 <script>
 {
@@ -1225,7 +1234,7 @@ const tcv=t=>{const c=TC[tn(t)]||['#2a3630','#3a4a42'];return `--t1:${c[0]};--t2
 const tpop=t=>{const c=TC[tn(t)]||['#7fc8ff','#7fc8ff'];return lum(c[0])>=.045?c[0]:c[1]};
 const tchip=(t,link=true)=>link?`<a class="tc" style="${tcv(t)}" href="#team-${esc(tn(t))}">${esc(t)}</a>`:`<span class="tc" style="${tcv(t)}">${esc(t)}</span>`;
 const kick=t=>/^\d\d:/.test(t||'')?(+t.slice(0,2)%12||12)+t.slice(2):t||'';
-function ticker(list,tag){return `<nav class="tick" aria-label="Slate scoreboard">${list.map(g=>{const ai=g.away_imp??g.ai,hi=g.home_imp??g.hi;return `<a href="#matchups" data-lg="nfl" data-a="${esc(g.away)}" data-h="${esc(g.home)}" data-d="${esc(g.date||'')}" style="--ta:${tpop(g.away)};--tb:${tpop(g.home)}"><span>${tchip(g.away,false)}</span><span class="sc">${ai!=null?ai.toFixed(1):'–'}</span><span>${tchip(g.home,false)}</span><span class="sc">${hi!=null?hi.toFixed(1):'–'}</span><span class="ft">${tag?`<b>${tag}</b>`:''}${esc((g.day||'Sun').slice(0,3))} ${esc(kick(g.time))} · O/U ${g.total??'–'}</span></a>`}).join('')}</nav>`}
+function ticker(list,tag){return `<nav class="tick" aria-label="Slate scoreboard">${list.map(g=>{const ai=g.away_imp??g.ai,hi=g.home_imp??g.hi;return `<a href="#matchups" data-lg="nfl" data-a="${esc(g.away)}" data-h="${esc(g.home)}" data-d="${esc(g.date||'')}" style="--ta:${tpop(g.away)};--tb:${tpop(g.home)}"><span>${tchip(g.away,false)}</span><span class="sc">${ai!=null?ai.toFixed(1):'–'}</span><span>${tchip(g.home,false)}</span><span class="sc">${hi!=null?hi.toFixed(1):'–'}</span><span class="ft">${tag?`<b>${tag}</b>`:''}${esc((g.day||'Sun').slice(0,3))} ${esc(kick(g.time))} · O/U ${g.total??'–'}<span class="pj">Projected</span></span></a>`}).join('')}</nav>`}
 
 
 /* ---------------- stat catalog ----------------
@@ -2536,7 +2545,7 @@ async function nbaPage(h){shell(true);const M=$('#main');
   if(!S.nba||!window.SJNBA)M.innerHTML='<p style="color:var(--mute);padding-top:20px">Pulling tonight’s NBA numbers…</p>';
   window.SJNBAload=loadJS;try{await loadNBA()}catch(e){M.innerHTML='<p>The NBA numbers didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
   if((location.hash||'#home').slice(1)!==h)return;await SJNBA.page(M,h,{S,esc,store,normName});renderRail()}
-function loadNBA(){return S._nbaL||(S._nbaL=Promise.all([window.SJNBA?0:loadJS('nba.js?v=9'),S.nba?0:fetch('nba.json').then(r=>r.json()).then(j=>S.nba=j)]).then(()=>{if(WEB&&window.SJLeagues?.guardNBA)SJLeagues.guardNBA(S)}).catch(e=>{S._nbaL=null;throw e}))}
+function loadNBA(){return S._nbaL||(S._nbaL=Promise.all([window.SJNBA?0:loadJS('nba.js?v=10'),S.nba?0:fetch('nba.json').then(r=>r.json()).then(j=>S.nba=j)]).then(()=>{if(WEB&&window.SJLeagues?.guardNBA)SJLeagues.guardNBA(S)}).catch(e=>{S._nbaL=null;throw e}))}
 async function route(){
   const h=(location.hash||'#home').slice(1);if((WEB||FREE)&&(h==='pricing'||h==='plans')){location.replace('#home');return}setSport(h);
   if(window.SJLeagues&&SJLeagues.isLg(h)){if(window.SJGame)SJGame.stop();shell(true);document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h));await SJLeagues.page(h,{WEB});window.scrollTo(0,0);return}
@@ -2908,9 +2917,9 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 </script>
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
 <script src="pics.js?v=5"></script>
-<script src="hub.js?v=23"></script>
-<script src="leagues.js?v=9"></script>
-<script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=1';t.defer=true;document.head.appendChild(t)}</script>
+<script src="hub.js?v=24"></script>
+<script src="leagues.js?v=10"></script>
+<script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=2';t.defer=true;document.head.appendChild(t)}</script>
 <noscript><p>Stat Jawn has free NFL and NBA stats, game simulations, betting trends and pick checks, plus live scores, music charts, culture and prediction market odds. Turn on JavaScript to use it.</p></noscript>
 <script>{const D=document.title,M=document.getElementById('main');let t;const set=()=>{const r=(location.hash||'#home').slice(1).split('?')[0],x=M&&M.querySelector('h1')?.textContent.replace(/[\u2606\u2605]/g,'').replace(/\s+/g,' ').trim();const n=r==='home'||r==='sports'||!x?D:x.slice(0,60)+' | Stat Jawn';if(document.title!==n)document.title=n};if(M)new MutationObserver(()=>{clearTimeout(t);t=setTimeout(set,150)}).observe(M,{childList:true,subtree:true})}</script>
 <script>(()=>{const Q='.tbox,.scroll,.mod,.rtb',f=e=>{const m=e.scrollWidth-e.clientWidth-e.scrollLeft>6;if(m!==e.hasAttribute('data-more'))e.toggleAttribute('data-more',m)};let t;const all=()=>{clearTimeout(t);t=setTimeout(()=>document.querySelectorAll(Q).forEach(e=>{if(!e._fm){e._fm=1;e.addEventListener('scroll',()=>f(e),{passive:true})}f(e)}),120)};new MutationObserver(all).observe(document.body,{childList:true,subtree:true});addEventListener('resize',all);all()})()</script></body></html>

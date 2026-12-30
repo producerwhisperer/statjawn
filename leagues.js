@@ -42,11 +42,14 @@ const ext=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`
 const skel=n=>Array.from({length:n},()=>'<div class="hb-sk"></div>').join('');
 const offline=k=>C.WEB?`<p class="hb-none">Couldn't load this right now. Try again in a minute.</p>`
   :`<p class="hb-none">Live ${esc(LG[k]?.full||'')} numbers load on <a href="https://statjawn.com/#lg-${k}" target="_blank" rel="noopener">statjawn.com</a>. The preview here can't reach outside sources.</p>`;
-const st={date:{},poll:0};
+const st={date:{},poll:0,re:null};
+/* keep a page fresh: on a timer while it is being watched, right away when someone comes back, and again after a failed load */
+const again=(ok,fn,ms)=>{clearTimeout(st.poll);st.re=()=>{if(ok())fn().catch(()=>again(ok,fn,3e4))};if(ms)st.poll=setTimeout(()=>{if(!document.hidden)st.re?.()},ms)};
+
 
 L.isLg=h=>/^lg-[a-z]+/.test(h)&&!!LG[h.slice(3).split('-')[0]];
 L.key=h=>h.slice(3).split('-')[0];
-L.page=async(h,ctx)=>{C=ctx;clearTimeout(st.poll);const [k,t0]=h.slice(3).split('-');const lg=LG[k];if(t0&&/^g\d+$/.test(t0))return gamePage(k,lg,t0.slice(1));const tab=lg.tabs.includes(t0)?t0:lg.tabs[0];const M=$('#main');
+L.page=async(h,ctx)=>{C=ctx;clearTimeout(st.poll);st.re=null;const [k,t0]=h.slice(3).split('-');const lg=LG[k];if(t0&&/^g\d+$/.test(t0))return gamePage(k,lg,t0.slice(1));const tab=lg.tabs.includes(t0)?t0:lg.tabs[0];const M=$('#main');
   const socRow=lg.soc?`<div class="lg-sub">${['epl','ucl','mls'].map(x=>`<a href="#lg-${x}${tab!=='scores'?'-'+tab:''}" aria-current="${x===k}">${esc(LG[x].full)}</a>`).join('')}</div>`:'';
   M.innerHTML=`<div class="hb nofold lg" style="--sc:${lg.c}">
     <div class="hb-ph"><div class="crumb"><a href="#home">Stat Jawn</a> / <a href="#sports">Sports</a> / ${esc(lg.soc?'Soccer':lg.full)}</div>
@@ -55,7 +58,7 @@ L.page=async(h,ctx)=>{C=ctx;clearTimeout(st.poll);const [k,t0]=h.slice(3).split(
     ${socRow}<div class="hb-tabs" role="tablist">${lg.tabs.map(t=>`<a role="tab" class="lg-tab" href="#lg-${k}${t===lg.tabs[0]?'':'-'+t}" aria-selected="${t===tab}">${TABN[t]}</a>`).join('')}</div>
     <div id="lgBody">${skel(6)}</div><p class="hb-note">Scores, stats, injuries and news from ESPN. Odds shown on scores are DraftKings lines as listed by ESPN. Research, not advice.</p></div>`;
   const body=$('#lgBody');
-  try{await ({scores,standings,rankings,leaders,injuries,news,leaderboard:evPage,card:evPage,results:evPage}[tab])(k,lg,body)}catch(e){if($('#lgBody')===body)body.innerHTML=offline(k)}
+  try{await ({scores,standings,rankings,leaders,injuries,news,leaderboard:evPage,card:evPage,results:evPage}[tab])(k,lg,body)}catch(e){if($('#lgBody')===body){body.innerHTML=offline(k);st.re=()=>{if(body.isConnected)L.page(h,C)}}}
 };
 
 /* ---------- scores ---------- */
@@ -72,7 +75,7 @@ async function scores(k,lg,el,quiet){
     if(!nx||!el.isConnected)return;const y=new Date(nx).toLocaleDateString('en-CA',{timeZone:'America/New_York'}).replace(/-/g,'');if(y===d)return;
     const p=document.createElement('p');p.className='lg-jump';p.innerHTML=`<a href="#" data-j="${y}">Next games: ${esc(ymdLabel(y))}</a>`;el.appendChild(p);
     p.querySelector('a').onclick=e=>{e.preventDefault();st.date[k]=y;scores(k,lg,el)}}).catch(()=>0);
-  if(live){st.poll=setTimeout(()=>{if(el.isConnected&&!document.hidden)scores(k,lg,el,1).catch(()=>0)},3e4)}
+  again(()=>el.isConnected,()=>scores(k,lg,el,1),live?3e4:ev.some(e=>e.status?.type?.state==='pre')?12e4:0);
 }
 const stRank=e=>({in:0,pre:1,post:2}[e.status?.type?.state]??3);
 function game(e,k){
@@ -160,7 +163,7 @@ function nextUp(j){const cal=j.leagues?.[0]?.calendar||[];const n=cal.find(c=>Da
 async function evPage(k,lg,el,quiet){
   const j=await J(`${B}${lg.p}/scoreboard`,quiet?0:6e4);if(!el.isConnected)return;
   const e=evPick(j);if(!e){el.innerHTML=`<p class="hb-none">No ${esc(lg.full)} event on the schedule right now.</p>${nextUp(j)}`;return}
-  const st=e.status?.type||{},when=new Date(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})+(e.endDate&&e.endDate.slice(0,10)!==e.date.slice(0,10)?' to '+new Date(e.endDate).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'');
+  const es=e.status?.type||{},when=new Date(e.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})+(e.endDate&&e.endDate.slice(0,10)!==e.date.slice(0,10)?' to '+new Date(e.endDate).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'');
   const venue=e.competitions?.[0]?.venue?.fullName||e.circuit?.fullName||'';
   let body='';
   if(k==='golf'){const cs=(e.competitions?.[0]?.competitors||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));
@@ -178,8 +181,8 @@ async function evPage(k,lg,el,quiet){
     body=`${comps.length>1?`<div class="lg-sub">${comps.map(c=>`<span class="lg-sess${c===race?' on':''}">${esc(c.type?.abbreviation||'')} · ${esc(c.status?.type?.shortDetail||'')}</span>`).join('')}</div>`:''}
       <section class="hb-mod wide"><div class="hb-mh"><h2>${esc(race?.type?.abbreviation==='Race'||!race?.type?'Race':race.type.abbreviation)} results</h2><span>${res.length} drivers</span></div>
       <ol class="lg-ld">${res.slice(0,25).map(c=>`<li><span class="hb-cr">${c.order||''}</span>${flag(c.athlete)||'<i></i>'}<span class="hb-ct"><b>${esc(c.athlete?.displayName||'')}</b><span>${esc(c.team?.displayName||c.vehicle?.manufacturer||'')}</span></span><b class="lg-v">${c.winner?'Winner':''}</b></li>`).join('')}</ol></section>`}
-  el.innerHTML=`<div class="lg-evh"><h2>${esc(e.name)}</h2><p>${esc(when)}${venue?' · '+esc(venue):''} · <span class="${st.state==='in'?'lg-live':''}">${esc(st.state==='pre'?'Upcoming':st.detail||st.description||'')}</span></p></div>${body}${st.state==='post'?nextUp(j):''}`;
-  if(st.state==='in')setTimeout(()=>{if(el.isConnected&&!document.hidden)evPage(k,lg,el,1).catch(()=>0)},6e4);
+  el.innerHTML=`<div class="lg-evh"><h2>${esc(e.name)}</h2><p>${esc(when)}${venue?' · '+esc(venue):''} · <span class="${es.state==='in'?'lg-live':''}">${esc(es.state==='pre'?'Upcoming':es.detail||es.description||'')}</span></p></div>${body}${es.state==='post'?nextUp(j):''}`;
+  again(()=>el.isConnected,()=>evPage(k,lg,el,1),es.state==='in'?6e4:0);
 }
 
 /* ---------- game page: box score, scoring, win probability ---------- */
@@ -187,7 +190,7 @@ async function gamePage(k,lg,id,quiet){
   const M=$('#main');
   if(!quiet)M.innerHTML=`<div class="hb nofold lg" style="--sc:${lg.c}"><div class="hb-ph"><div class="crumb"><a href="#home">Stat Jawn</a> / <a href="#sports">Sports</a> / <a href="#lg-${k}">${esc(lg.full)}</a> / Game</div><div id="lgGame">${skel(5)}</div></div><div id="lgGB"></div><p class="hb-note">Box score, plays, win probability and odds from ESPN. Research, not advice.</p></div>`;
   const el=$('#lgGame'),gb=$('#lgGB');
-  let d;try{d=await J(`${B}${lg.p}/summary?event=${encodeURIComponent(id)}`,quiet?0:2e4)}catch(e){if(el)el.innerHTML=offline(k);return}
+  let d;try{d=await J(`${B}${lg.p}/summary?event=${encodeURIComponent(id)}`,quiet?0:2e4)}catch(e){if(quiet)throw e;if(el){el.innerHTML=offline(k);st.re=()=>{if(el.isConnected)gamePage(k,lg,id)}}return}
   if(!el?.isConnected)return;
   const comp=d.header?.competitions?.[0]||{},s=comp.status?.type||{},cs=comp.competitors||[];
   const A=cs.find(c=>c.homeAway==='away')||cs[0]||{},H=cs.find(c=>c.homeAway==='home')||cs[1]||{};
@@ -225,7 +228,7 @@ async function gamePage(k,lg,id,quiet){
     return `<p class="lg-bsh">${esc(t.team?.displayName||t.team?.abbreviation||'')}${g.name||g.text?' · '+esc(g.text||g.name):''}</p><div class="lg-tw"><table class="lg-t lg-bs"><thead><tr><th>Player</th>${lab.map(l=>`<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>${ath.map(x=>`<tr><td class="lg-tn"><b>${esc(x.athlete?.shortName||x.athlete?.displayName||'')}</b> <small>${esc(x.athlete?.position?.abbreviation||'')}</small></td>${(x.stats||[]).map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}).join('')).join('')}</section>`);
   const v=d.gameInfo?.venue;if(v?.fullName)parts.push(`<p class="hb-note">${esc(v.fullName)}${v.address?.city?', '+esc(v.address.city):''}${d.gameInfo?.attendance?` · attendance ${Number(d.gameInfo.attendance).toLocaleString()}`:''}</p>`);
   gb.innerHTML=parts.length?`<div class="hb-mods">${parts.join('')}</div>`:(s.state==='pre'?'<p class="hb-none">The box score fills in once the game starts.</p>':'');
-  clearTimeout(st.poll);if(live)st.poll=setTimeout(()=>{if(location.hash===`#lg-${k}-g${id}`&&!document.hidden)gamePage(k,lg,id,1).catch(()=>0)},3e4);
+  again(()=>location.hash===`#lg-${k}-g${id}`,()=>gamePage(k,lg,id,1),live?3e4:s.state==='pre'?12e4:0);
 }
 
 /* ---------- league strip for the Sports page and hub ---------- */
@@ -241,7 +244,7 @@ L.strip=async(el,ctx)=>{if(!el)return;C=ctx||C;
 L.games=async()=>{const r=await Promise.allSettled(STRIP.filter(k=>!LG[k].ev).map(k=>J(`${B}${LG[k].p}/scoreboard?dates=${etYMD()}${LG[k].sbq?'&'+LG[k].sbq:''}`,12e4).then(j=>({k,n:(j.events||[]).length,live:(j.events||[]).filter(x=>x.status?.type?.state==='in').length}))));
   return r.filter(x=>x.status==='fulfilled').map(x=>({...x.value,name:LG[x.value.k].full}))};
 L.heads=async()=>{const r=await Promise.allSettled(['nfl','nba','nhl','cfb'].map(k=>J(`${B}${LG[k].p}/news?limit=6`,3e5).then(j=>(j.articles||[]).filter(a=>a.headline&&/^https:/.test(a.links?.web?.href||'')&&a.type!=='Media').slice(0,k==='nfl'||k==='nba'?3:1).map(a=>({k:LG[k].n,t:a.headline,u:a.links.web.href,d:Date.parse(a.published),w:ago(a.published)})))));const s=new Set();return r.flatMap(x=>x.status==='fulfilled'?x.value:[]).filter(x=>!s.has(x.u)&&s.add(x.u)).sort((a,b)=>b.d-a.d)};
-L.board=async()=>{const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}),ks=['nfl','nba','nhl','cfb','cbb','epl','ucl','mls'],r=await Promise.allSettled(ks.map(k=>J(`${B}${LG[k].p}/scoreboard${k==='nfl'?'':'?dates='+etYMD()+(LG[k].sbq?'&'+LG[k].sbq:'')}`,3e4).then(j=>(j.events||[]).map(e=>{const c=e.competitions?.[0]||{},t=e.status?.type||{},cs=c.competitors||[],f=(x,o)=>{const m=x?.team||{},k2=x?.curatedRank?.current;return{ab:m.abbreviation||m.shortDisplayName||'',c:m.color,c2:m.alternateColor,s:t.state==='pre'?'':(x?.score??''),w:!!x?.winner||!cs.some(y=>y.winner),r:k2&&k2<=25?k2:''}},A=cs.find(x=>x.homeAway==='away')||cs[0],H=cs.find(x=>x.homeAway==='home')||cs[1];if(!A||!H)return null;const at=Date.parse(e.date),d=new Date(at),today=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})===day,a=f(A),h=f(H),tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).replace(/ [AP]M/,''),od=c.odds?.[0]?.details;
+L.board=async()=>{const day=new Date().toLocaleDateString('en-CA',{timeZone:'America/New_York'}),ks=['nfl','nba','nhl','cfb','cbb','epl','ucl','mls'],r=await Promise.allSettled(ks.map(k=>J(`${B}${LG[k].p}/scoreboard${k==='nfl'?'':'?dates='+etYMD()+(LG[k].sbq?'&'+LG[k].sbq:'')}`,1e4).then(j=>(j.events||[]).map(e=>{const c=e.competitions?.[0]||{},t=e.status?.type||{},cs=c.competitors||[],f=(x,o)=>{const m=x?.team||{},k2=x?.curatedRank?.current;return{ab:m.abbreviation||m.shortDisplayName||'',c:m.color,c2:m.alternateColor,s:t.state==='pre'?'':(x?.score??''),w:!!x?.winner||!cs.some(y=>y.winner),r:k2&&k2<=25?k2:''}},A=cs.find(x=>x.homeAway==='away')||cs[0],H=cs.find(x=>x.homeAway==='home')||cs[1];if(!A||!H)return null;const at=Date.parse(e.date),d=new Date(at),today=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})===day,a=f(A),h=f(H),tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).replace(/ [AP]M/,''),od=c.odds?.[0]?.details;
   return{k,lg:LG[k].n,st:t.state||'pre',at,today,a,h,href:`#lg-${k}-g${e.id}`,when:t.state==='pre'?(today?'':d.toLocaleDateString('en-US',{weekday:'short',timeZone:'America/New_York'})+' ')+tm:(t.shortDetail||t.detail||''),note:t.state==='pre'&&od?od:'',big:k==='cbb'?!!(a.r||h.r):k==='cfb'||k==='nfl'||k==='nba'||k==='nhl'||k==='epl'||k==='ucl'}}).filter(Boolean))));return r.flatMap(x=>x.status==='fulfilled'?x.value:[])};
 L.hurt=async()=>{const r=await Promise.allSettled(['nfl','nba'].map(k=>J(`${B}${LG[k].p}/injuries`,3e5).then(j=>(j.injuries||[]).flatMap(t=>(t.injuries||[]).map(i=>({k:LG[k].n,team:t.displayName||'',n:i.athlete?.displayName||'',st:i.status||'',d:Date.parse(i.date),w:ago(i.date),what:i.details?.type&&i.details.type!=='Not Specified'?String(i.details.type).toLowerCase():''}))).filter(i=>i.n&&!/^active$/i.test(i.st)).sort((a,b)=>b.d-a.d).slice(0,5))));const a=r.flatMap(x=>x.status==='fulfilled'?x.value:[]).sort((a,b)=>b.d-a.d);if(!a.length)throw 0;return a};
 const gn=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g,'').replace(/[^a-z]/g,'');
@@ -257,7 +260,7 @@ L.guardNBA=S=>{const b=S.nbaLive,n=S.nba;if(!b||!n||n._g)return;n._g=1;const ix=
 L.note=(S,h,M)=>{if(!S.al||!M||!(h==='gamesims'||h==='week'||h.startsWith('week-')||h==='nba'||h==='nba-sims'))return;const sp=h.startsWith('nba')?'nba':'nfl',a=Object.entries(S.al).filter(([k])=>k.startsWith(sp));if(!a.length||M.querySelector('.lvn'))return;M.insertAdjacentHTML('afterbegin',`<p class="lvn"><b>Out, but still counted in these numbers:</b> ${a.map(([k,v])=>`${esc(v.join(', '))} (${esc(k.slice(3).replace('@',' at '))})`).join('; ')}. New numbers come with the next update.</p>`)};
 L.LG=LG;
 
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&/^#lg-/.test(location.hash)&&!location.hash.slice(4).includes('-')){const k=location.hash.slice(4);if(LG[k]&&$('#lgBody'))scores(k,LG[k],$('#lgBody'),1).catch(()=>0)}});
+const back=()=>{if(!document.hidden&&/^#lg-/.test(location.hash))st.re?.()};document.addEventListener('visibilitychange',back);addEventListener('online',back);
 
 const css=`
 .lg .hb-tabs a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);font-weight:700;font-size:13.5px;text-decoration:none}
@@ -278,7 +281,7 @@ const css=`
 .lg-tm span{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg-tm small{color:var(--mute);font-weight:700;font-size:11.5px}
 .lg-tm b{font-weight:700;font-size:22px;font-variant-numeric:tabular-nums}
 .lg-tm.l{color:var(--mute)}.lg-tm.w b{color:var(--sc)}
-.lg-gf{font-size:12px;color:var(--mute);margin-top:4px;min-height:16px}.lg-gf span{display:block}
+.lg-gf{font-size:12px;color:var(--mute);margin-top:4px;min-height:16px}.lg-gf span{display:block}.lg-gf:empty{display:none}
 .lg-jump{display:flex;gap:8px;flex-wrap:wrap}.lg-jump a{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--sc);color:var(--ink);font-weight:700}
 .lg-tw{overflow-x:auto}
 .lg-t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}

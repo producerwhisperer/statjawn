@@ -103,7 +103,7 @@ async function home(M){
   G.sort((a,b)=>a.at-b.at||(a.sp<b.sp?1:-1));
   const best=t=>NP.filter(p=>p.team===t&&p.proj&&!out(p)).sort((a,b)=>b.proj.fd-a.proj.fd),star=g=>g.sp==='nba'?(best(g.a)[0]?.proj.fd||0)+(best(g.h)[0]?.proj.fd||0):0;
   const open=G.filter(g=>g.s&&g.at>now-9e6),tn8=open.filter(g=>g.sp==='nba').sort((a,b)=>star(b)-star(a)),cur0=tn8[0]||[...open].sort((a,b)=>b.ou-a.ou)[0]||G.find(g=>g.s);
-  const chip=g=>{const A=SJPic.cols(g.sp,g.a),H=SJPic.cols(g.sp,g.h);return `<a href="#home" data-pick="${g.sp}:${esc(g.id)}" data-lg="${g.sp}" data-d="${g.d}" data-a="${esc(g.a)}" data-h="${esc(g.h)}" style="--ta:${A.bg};--tb:${H.bg}"><span class="tc"><i style="background:${A.bg};border-color:${A.trim}"></i>${esc(g.a)}</span><span class="sc">${Math.round(g.pa)}</span><span class="tc"><i style="background:${H.bg};border-color:${H.trim}"></i>${esc(g.h)}</span><span class="sc">${Math.round(g.ph)}</span><span class="ft"><b>${g.sp.toUpperCase()}</b>${g.when}</span></a>`};
+  const chip=g=>{const A=SJPic.cols(g.sp,g.a),H=SJPic.cols(g.sp,g.h);return `<a href="#home" data-pick="${g.sp}:${esc(g.id)}" data-lg="${g.sp}" data-d="${g.d}" data-a="${esc(g.a)}" data-h="${esc(g.h)}" style="--ta:${A.bg};--tb:${H.bg}"><span class="tc"><i style="background:${A.bg};border-color:${A.trim}"></i>${esc(g.a)}</span><span class="sc">${Math.round(g.pa)}</span><span class="tc"><i style="background:${H.bg};border-color:${H.trim}"></i>${esc(g.h)}</span><span class="sc">${Math.round(g.ph)}</span><span class="ft"><b>${g.sp.toUpperCase()}</b>${g.when}<span class="pj">Projected</span></span></a>`};
   el('hxTick').innerHTML=G.map(chip).join('');
 
   /* ---------- the feature: one game, 20,000 sims, play it yourself ---------- */
@@ -126,6 +126,18 @@ async function home(M){
       <div class="ev-c"><div class="ev-l"><span style="--k:${va}">${nm(g.sp,g.a)} win</span><span style="--k:${vh}">${nm(g.sp,g.h)} win</span></div><div class="ev-h" role="img" aria-label="${nm(g.sp,g.a)} win ${pct(s.away.win)}, ${nm(g.sp,g.h)} win ${pct(s.home.win)}">${B.map(([d,n])=>`<i style="height:${Math.min(100,100*n/mx).toFixed(1)}%;background:${d<0?va:d>0?vh:'var(--mute)'}"></i>`).join('')}${g.line!=null&&Math.abs(g.line)<R?`<em class="ev-o" style="left:${((g.line+R+.5)*W).toFixed(2)}%"><span>Odds</span></em>`:''}<em class="ev-d" id="evDot" hidden></em></div><div class="ev-ax"><span>by ${R}+</span><span>by ${R/2}</span><span>Even</span><span>by ${R/2}</span><span>by ${R}+</span></div></div></div>`:''}`;
     const al=C.alerts?C.alerts(g.sp,g.id):[];if(al.length)E.insertAdjacentHTML('afterbegin',`<p class="lvn"><b>${al.map(esc).join(', ')} ${al.length>1?'are':'is'} out.</b> These numbers were run with ${al.length>1?'them':'him'} playing. New ones come with the next update.</p>`);
     E.querySelectorAll('[data-ph]').forEach(f=>{const[sp,e]=f.dataset.ph.split('|');if(!e)return;SJPic.find(sp,e).then(v=>{if(!v||!f.isConnected)return;const i=new Image();i.alt='';i.onload=()=>{if(!f.isConnected)return;f.querySelector('.ev-j').replaceChildren(i);f.classList.add('ph');f.querySelector('small').innerHTML=SJPic.cap(v)};i.src=v.u}).catch(()=>0)});
+    /* once it starts: the real score up top, our pregame call underneath */
+    E.dataset.lg=g.sp;E.dataset.d=g.d;E.dataset.a=g.a;E.dataset.h=g.h;
+    evL=()=>{if(!E.isConnected||cur!==g)return;const L=window.SJLive?.get(g.sp,g.d,g.a,g.h);if(!L||L.state==='pre')return;
+      const fin=L.state==='post',hp=g.ph>g.pa,won=(L.h>L.a)===hp,X=(q,f)=>{const n=E.querySelector(q);if(n)f(n)};
+      X('.lvn',n=>n.remove());
+      [['aw',L.a,s?.away.win,g.pa],['hm',L.h,s?.home.win,g.ph]].forEach(([c,v,w2,av])=>{X('.ev-s.'+c+' .ev-p',n=>n.textContent=v);X('.ev-s.'+c+' .ev-n>span',n=>n.textContent=`Our pregame call: ${Math.round(av)} points${w2!=null?`, ${pct(w2)} to win`:''}`)});
+      let p=E.querySelector('.ev-lv');if(!p){p=document.createElement('p');p.className='ev-lv';E.querySelector('.ev-t').append(p)}
+      p.innerHTML=(fin?'':'<span class="lv-dot"></span>')+esc(L.detail||(fin?'Final':'Live'));
+      X('.ev-x h3',n=>n.textContent=`We picked the ${nm(g.sp,hp?g.h:g.a)}${fin?L.h===L.a?'. It ended in a tie':won?' and got it right':' and got it wrong':' before the game'}.`);
+      X('.ev-x>p',n=>n.textContent=`${g.line==null?'':g.line===0?'The odds called it even. ':`The odds had the ${nm(g.sp,g.line>0?g.h:g.a)} by ${Math.abs(g.line)}${g.ou?`, total ${g.ou}`:''}. `}The chart is our ${s?s.n.toLocaleString():''} sims from before it started. Each bar is a final margin, and taller means it happened more.`);
+      X('.ev-go',n=>{if(!n.querySelector('.ev-bx'))n.querySelector('#evWatch')?.insertAdjacentHTML('afterend',`<a class="ev-bx" href="#lg-${g.sp}-g${esc(L.id)}"></a>`);n.querySelector('.ev-bx').textContent=fin?'Box score':'Live box score'})};
+    evL();
     const b=el('evPlay');if(!b)return;el('evWatch').onclick=()=>{try{localStorage.setItem('nbaSimG',JSON.stringify(g.id))}catch(e){}};
     b.onclick=async()=>{b.disabled=true;try{await(g.sp==='nba'?js('nbasim.js?v=2','SJNSim'):js('simeng.js?v=2','SJSim'))}catch(e){b.disabled=false;el('evOut').textContent='The sim didn’t load. Try again.';return}
       if(cur!==g||!b.isConnected)return;const r=(g.sp==='nba'?SJNSim:SJSim).play({away:g.inp.away,home:g.inp.home},s.seed+Math.floor(Math.random()*s.n)).sc,T=tally[k],d=r.H-r.A;d>0?T.h++:d<0?T.a++:0;
@@ -200,7 +212,9 @@ const onTabs=(el,f)=>el.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{f
 const lumi=h=>{const n=parseInt(h.slice(1),16);return [[n>>16,.2126],[(n>>8)&255,.7152],[n&255,.0722]].reduce((a,[v,w])=>{v/=255;return a+w*(v<=.03928?v/12.92:((v+.055)/1.055)**2.4)},0)},hx6=(s,d)=>/^[0-9a-f]{6}$/i.test(s||'')?'#'+s:d,inkOn=c=>lumi(c)>.3?'#14191a':'#fff';
 
 /* ---------- sports ---------- */
-let spT=0;
+let spT=0,spPull=null,evL=null;
+addEventListener('sjlive',()=>evL&&evL());
+const spBack=()=>{if(!document.hidden&&spPull&&$('#spB'))spPull()};document.addEventListener('visibilitychange',spBack);addEventListener('online',spBack);
 async function sports(M){
   const S=C.S,w=S.week||{},sw=S.meta?.current?.slate_week,off=new Set([...(w.out_names||[]),...(w.ir_names||[])]);
   M.innerHTML=page('sports','Sports','Every score, every league, and what our numbers say before the game starts.',`<div class="px-n"><b>&nbsp;</b><span>Counting today’s games…</span></div>`,`
@@ -225,10 +239,11 @@ async function sports(M){
     e.innerHTML=tabs('League',[['all','Top games'],...(nl?[['live',`Live now ${nl}`]]:[]),...ks],pickB)+`<div class="gts">${L.slice(0,pickB==='all'?20:60).map(tileG).join('')||'<p class="pn-s">No games here right now.</p>'}</div>`;onTabs(e,k=>{pickB=k;LS.set('spb',k);draw()})};
   const count=b=>{const f=el('pxF');if(!f)return;const nl=b.filter(g=>g.st==='in').length,fin=b.filter(g=>g.st==='post').length,td=b.filter(g=>g.today);f.innerHTML=td.length?`<div class="px-n"><b>${td.length}</b><span>games today${nl?`, ${nl} live right now`:fin?`, ${fin} final`:''}</span></div>${(()=>{const c={};td.forEach(g=>c[g.lg]=(c[g.lg]||0)+1);const L=Object.entries(c).sort((a,b)=>b[1]-a[1]);return `<div class="px-lg">${L.slice(0,6).map(([k,n])=>`<span><b>${n}</b>${esc(k)}</span>`).join('')}</div>`})()}`:'<div class="px-n"><span>No games today. Next up is below.</span></div>'};
   const pull=async()=>{clearTimeout(spT);let b=[];if(C.WEB&&window.SJLeagues?.board)try{b=await SJLeagues.board()}catch(e){}
+    if(!el('spB'))return;if(all){const got=new Set(b.map(g=>g.k));b.push(...all.filter(g=>g.note!=='Projected'&&!got.has(g.k)))}
     const o=own();if(!b.length){all=o.map(g=>({...g,big:1,today:new Date(g.at).toLocaleDateString('en-CA',{timeZone:'America/New_York'})===day}))}
     else{const have=new Set(b.map(g=>g.k));all=[...b,...o.filter(g=>!have.has(g.k)).map(g=>({...g,big:1}))]}
-    const r={in:0,pre:1,post:2};all.sort((a,b)=>r[a.st]-r[b.st]||a.at-b.at);draw();count(all);if(all.some(g=>g.st==='in'))spT=setTimeout(()=>{if(el('spB')&&!document.hidden)pull()},45e3)};
-  pull();
+    const r={in:0,pre:1,post:2};all.sort((a,b)=>r[a.st]-r[b.st]||a.at-b.at);draw();count(all);if(C.WEB)spT=setTimeout(()=>{if(el('spB')&&!document.hidden)pull()},all.some(g=>g.st==='in')?3e4:12e4)};
+  spPull=pull;pull();
 
   /* win chances */
   const nb=(ns&&ns.date===N.slate?.date?ns.games:[]).map(g=>({sp:'nba',a:g.inp.away.code,h:g.inp.home.code,p:g.sum.away.win,when:t12(g.tip.slice(11,16)),l:g.mkt?g.line:null})),nf=(fs&&+fs.week===+w.week?fs.games:[]).map(g=>({sp:'nfl',a:g.inp.away.code,h:g.inp.home.code,p:g.sum.away.win,when:String(g.day||'').slice(0,3)+' '+t12(g.time),l:(w.games||[]).find(x=>x.id===g.id)?.spread}));
@@ -456,7 +471,7 @@ async function renderCalls(){
 
 /* ---------- entry ---------- */
 H.isHub=h=>h===''||h==='home'||h==='record'||h==='record-nba'||h==='race'||h==='sports'||h==='music'||h==='culture'||h==='markets';
-H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);clearTimeout(spT);if(h==='sports')return sports(M);if(h==='record')return record(M);if(h==='record-nba')return recordNBA(M);if(h==='race')return race(M);
+H.page=async(h,ctx)=>{C=ctx;const M=$('#main');clearTimeout(mkTimer);clearTimeout(spT);spPull=evL=null;if(h==='sports')return sports(M);if(h==='record')return record(M);if(h==='record-nba')return recordNBA(M);if(h==='race')return race(M);
   if(h==='music')return music(M);if(h==='culture')return culture(M);if(h==='markets')return markets(M);return home(M)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&location.hash==='#markets'&&$('#mkList'))markets($('#main'),true)});
 

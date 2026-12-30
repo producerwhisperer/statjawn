@@ -54,7 +54,7 @@ function card(g,sims){const s=summarize(g.hours),im=impact(s);const sim=sims[g.i
    ${g.note?`<p class="wx-note">${esc(g.note)}</p>`:''}
    ${g.total!=null||sim?`<p class="wx-tot">Total ${g.total??'—'}${sim?` · over in ${Math.round(sim.over*100)}% of sims, which don't include weather`:''}</p>`:''}</article>`}
 function render(M,D,isLive,ctx){if(ctx)bind(ctx);QPF=isLive||D.qpf!==false;
-  const wk=S.week?.week;if(wk&&D.week&&+D.week!==+wk){M.innerHTML=`<div class="wx nofold"><div class="crumb">${esc(S.week.season||'')} · Week ${esc(wk)}</div><h1>Weather</h1><div class="card pk-empty" style="margin-top:14px"><b>Week ${esc(wk)} forecasts are on the way.</b><br>Hour-by-hour forecasts for every open-air stadium post Thursday afternoon, then refresh Saturday night and Sunday at 11:45 AM. Until then, check the weather notes in the <a href="#week">Week ${esc(wk)} hub</a>.</div></div>`;return}
+  const wk=S.week?.week;if(wk&&D.week&&+D.week!==+wk){M.innerHTML=`<div class="wx nofold"><div class="crumb">${esc(S.week.season||'')} · Week ${esc(wk)}</div><h1>Weather</h1><div class="card pk-empty" style="margin-top:14px"><b>Week ${esc(wk)} forecasts are on the way.</b><br>Hour-by-hour forecasts for every open-air stadium post Thursday afternoon, then refresh Saturday night and Sunday at 11:45 AM.</div></div>`;return}
   const sims=Object.fromEntries((S.gsims?.games||[]).map(g=>[g.id,g.sum]));
   const now=Date.now(),KO=g=>Date.parse(g.date+'T'+g.time+':00-05:00'),over=g=>g.played||now>KO(g)+4*36e5;D.games.forEach(g=>{g._live=!over(g)&&now>KO(g)});
   const G=D.games.filter(g=>!over(g)),out=G.filter(g=>g.hours&&g.hours.length).map(g=>({g,im:impact(summarize(g.hours))})).sort((a,b)=>b.im.sc-a.im.sc||(a.g.date+a.g.time).localeCompare(b.g.date+b.g.time));

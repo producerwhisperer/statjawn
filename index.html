@@ -2104,7 +2104,7 @@ function wkSlate(){
   const R=w.rules;
   return `<div class="card" style="margin-bottom:14px"><h2>Slate board</h2><div class="scroll"><table><thead><tr><th class="l">Game</th><th class="l">Kick</th><th>Total</th><th class="l">Line</th><th>Implied</th>${p?'<th>Game own%</th>':''}<th class="l">Weather</th><th class="l">Environment</th></tr></thead><tbody>
   ${gs.map(g=>{const x=wx[g.id];return `<tr><td class="l main"><a href="#team-${g.away}">${g.away}</a> @ <a href="#team-${g.home}">${g.home}</a></td><td class="l">${kick(g.time)}</td><td class="num main">${g.total}</td><td class="l">${esc(g.fav)} −${g.fav_by}</td><td class="num">${g.away} ${g.away_imp.toFixed(2)} · ${g.home} ${g.home_imp.toFixed(2)}</td>${p?`<td class="num">${(teamOwn(g.away)+teamOwn(g.home)).toFixed(0)}%</td>`:''}<td class="l"><span class="wx ${x?x[2]:''}">${x?esc(x[1]):''}</span></td><td class="l">${env(g).map(e=>`<span class="tag">${e}</span>`).join('')}</td></tr>`}).join('')}
-  </tbody></table></div><p class="note">Not on the main slate: ${(w.games||[]).filter(g=>!g.main).map(g=>`${g.away} @ ${g.home} (${g.played?'played Thursday':esc(g.day)+' night'})`).join(' · ')}.</p></div>
+  </tbody></table></div><p class="note">Not on the main slate: ${(w.games||[]).filter(g=>!g.main).map(g=>`${g.away} @ ${g.home} (${g.played?'final':esc(g.day)+' '+esc(kick(g.time))})`).join(' · ')}.</p></div>
   <div class="two" style="margin-bottom:14px">
    <div class="card"><h2>Rules in force this week</h2>
     <div class="rule"><b>RB hard block</b> (road underdog behind 10+): ${R.rb_block.map(x=>`${x[0]} <span class="sub">${esc(x[1])}</span>`).join(', ')||'none'}</div>
@@ -2367,7 +2367,7 @@ function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement
 /* ---- Game sims: every game played 20,000 times, watch any of them in Jawnball ---- */
 async function weatherPage(){shell(true);const M=$('#main');
   if(!S.wx||!window.SJWeather)M.innerHTML='<p style="color:var(--mute);padding-top:20px">Checking the sky…</p>';
-  try{await Promise.all([window.SJWeather?0:loadJS('weather.js?v=6'),S.wx?0:fetch('weather.json').then(r=>r.json()).then(j=>S.wx=j),S.gsims?0:fetch('gamesims.json').then(r=>r.json()).then(j=>S.gsims=j).catch(()=>0)])}catch(e){M.innerHTML='<p>The forecasts didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
+  try{await Promise.all([window.SJWeather?0:loadJS('weather.js?v=7'),S.wx?0:fetch('weather.json').then(r=>r.json()).then(j=>S.wx=j),S.gsims?0:fetch('gamesims.json').then(r=>r.json()).then(j=>S.gsims=j).catch(()=>0)])}catch(e){M.innerHTML='<p>The forecasts didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}
   if(location.hash!=='#weather')return;const ctx={S,esc,store,CITY};
   SJWeather.render(M,S.wx,S.wxLive,ctx);
   if(!S.wxTried){S.wxTried=1;const t=await SJWeather.live(S.wx);if(t){S.wxLive=t;if(location.hash==='#weather')SJWeather.render(M,S.wx,t,ctx)}}

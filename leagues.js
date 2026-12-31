@@ -152,7 +152,7 @@ function inj(i,team){return `<div class="lg-ir"><span class="lg-st ${stCls(i.st)
 /* ---------- news ---------- */
 async function news(k,lg,el){
   const j=await J(`${B}${lg.p}/news?limit=24`,3e5);if(!el.isConnected)return;const a=j.articles||[];
-  el.innerHTML=a.length?`<div class="lg-news">${a.map(x=>`<a href="${esc(x.links?.web?.href||'#')}" target="_blank" rel="noopener"><span><b>${esc(x.headline)}</b><span>${esc(x.description||'')}</span><small>${x.published?esc(ago(x.published)):''}${x.byline?' · '+esc(x.byline):''}</small></span></a>`).join('')}</div>`:'<p class="hb-none">No headlines right now.</p>';
+  el.innerHTML=a.length?`<div class="lg-news">${a.map(x=>`<a href="${esc(x.links?.web?.href||'#')}" target="_blank" rel="noopener"><span><b>${esc(x.headline)}</b><span>${esc(x.description||'')}</span><small>via ESPN${x.published?' · '+esc(ago(x.published)):''}${x.byline?' · '+esc(x.byline):''}</small></span></a>`).join('')}</div>`:'<p class="hb-none">No headlines right now.</p>';
 }
 
 /* ---------- event sports: golf, UFC, F1, NASCAR ---------- */

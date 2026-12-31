@@ -154,7 +154,7 @@ button,input,select{font:inherit;color:inherit}
   <aside class="side" id="side"><input id="sq" type="search" placeholder="Search for any stat" aria-label="Search stats"><div id="sidelist"></div></aside>
   <main id="main"><div class="ldg" role="status"><i></i><i></i><i></i><span>Loading Stat Jawn</span></div></main>
 </div>
-<footer class="foot"><div class="fi"><nav class="fpg" aria-label="Pages"><a href="https://statjawn.com/pick-of-the-day/">Pick of the day</a><a href="https://statjawn.com/nfl/predictions/">NFL predictions</a><a href="https://statjawn.com/nfl/playoff-race/">Playoff race</a><a href="https://statjawn.com/nfl/teams/">NFL teams</a><a href="https://statjawn.com/nfl/players/">NFL players</a><a href="https://statjawn.com/nfl/anytime-touchdowns/">Anytime touchdowns</a><a href="https://statjawn.com/nfl/fantasy-points-allowed/">Fantasy points allowed</a><a href="https://statjawn.com/nba/predictions/">NBA predictions</a><a href="https://statjawn.com/nba/teams/">NBA teams</a><a href="https://statjawn.com/nba/players/">NBA players</a><a href="https://statjawn.com/nba/defense-vs-position/">NBA defense vs position</a></nav><div><b>Stat Jawn</b> · Stats on everything. The numbers don't care who you root for.<br><i>jawn</i> (n.): anything at all. <i>stat</i> (n.): proof.<br>Sports stats, simulations and pick checks, plus live numbers on music, culture and prediction markets.<br>NFL play-by-play and charting from nflverse; NBA box scores from ESPN via sportsdataverse; forecasts from the National Weather Service and Open-Meteo; charts from the iTunes Store; pageviews from Wikipedia; TV listings from TVmaze; market odds from Polymarket; player photos from Wikimedia Commons, credited under each one. Not affiliated with any league, team, chart, network, FanDuel, DraftKings or Polymarket.<br><a href="#terms">Terms</a> · <a href="#privacy">Privacy</a></div>
+<footer class="foot"><div class="fi"><nav class="fpg" aria-label="Pages"><a href="https://statjawn.com/pick-of-the-day/">Pick of the day</a><a href="https://statjawn.com/nfl/predictions/">NFL predictions</a><a href="https://statjawn.com/nfl/playoff-race/">Playoff race</a><a href="https://statjawn.com/nfl/teams/">NFL teams</a><a href="https://statjawn.com/nfl/players/">NFL players</a><a href="https://statjawn.com/nfl/anytime-touchdowns/">Anytime touchdowns</a><a href="https://statjawn.com/nfl/fantasy-points-allowed/">Fantasy points allowed</a><a href="https://statjawn.com/nba/predictions/">NBA predictions</a><a href="https://statjawn.com/nba/teams/">NBA teams</a><a href="https://statjawn.com/nba/players/">NBA players</a><a href="https://statjawn.com/nba/defense-vs-position/">NBA defense vs position</a></nav><div><b>Stat Jawn</b> · Stats on everything. The numbers don't care who you root for.<br>Not affiliated with any league, team or sportsbook.<br><a href="#sources">Data sources</a> · <a href="#terms">Terms</a> · <a href="#privacy">Privacy</a></div>
 <div class="rg">Stat Jawn is a research tool, not a sportsbook, and nothing here is a guarantee. 21+ (18+ where permitted). If you or someone you know has a gambling problem, call 1-800-GAMBLER.</div></div></footer>
 
 <style>
@@ -554,12 +554,13 @@ details.fsub>summary h3::before{content:"";display:inline-block;width:6px;height
  .gs .dd{top:50px}
  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
  .bnav a,.bnav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border-radius:12px;color:var(--mute);font-size:12px;font-weight:550;-webkit-tap-highlight-color:transparent}
- .bnav a.on,.bnav button.on{color:var(--ink)}
- .bnav a.on svg,.bnav button.on svg{color:var(--g1)}
+ #bnav a.on,#bnav button.on{background:var(--accline);color:var(--on);font-weight:750}
+ #bnav a.on svg,#bnav button.on svg{color:inherit}
  .bnav a:active,.bnav button:active{background:var(--chip)}
  .bsheet:not([hidden]){display:flex;flex-direction:column;position:fixed;right:10px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:41;min-width:220px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
  .bsheet a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:10px;color:var(--ink);font-weight:550;font-size:15px}
  .bsheet a:active,.bsheet a.on{background:var(--chip)}
+ #bsheet a.on{background:var(--accline);color:var(--on)}#bsheet a.on svg{color:inherit}
  /* hub tabs stay reachable */
  .wtabs{position:sticky;top:56px;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin-left:-12px;margin-right:-12px;padding:0 12px}
  .wtabs a{padding:12px 12px;min-height:44px;display:flex;align-items:center}
@@ -2458,8 +2459,15 @@ function legalPage(k){shell(true);const upd='December 29, 2026';
 <h2>Age and location</h2><p>You must be at least 18 to use the site, and at least 21 (or older, where your state requires it) to use the betting research. Daily fantasy and sports betting are not legal everywhere; follow the rules where you live. If gambling is a problem for you or someone you know, call 1-800-GAMBLER.</p>
 ${WEB||FREE?'<h2>Free to use</h2><p>Stat Jawn is free right now. There are no accounts, memberships or payments.</p>':`<h2>Plans, billing and cancelling</h2><p>Walk-on is free. Starter and All-Star are paid by the month or the year and renew automatically until you cancel. You can cancel any time from your account; you keep access until the end of the period you paid for. If something we promised doesn't work, contact us and we'll make it right, including a refund where it's fair.</p>`}
 <h2>Fair use</h2><p>${WEB||FREE?'Don\'t resell or republish the content or scrape the site.':'Your account is for you. Don\'t resell or republish the paid content, share your login, or scrape the site.'} Exports (CSV and Excel) are for your own use. We may suspend accounts that break these rules.</p>
-<h2>Data sources</h2><p>Play-by-play, charting and schedules come from nflverse (open data). Betting lines and injury news come from public sources and are updated on a schedule, so they can lag the market.</p>
+<h2>Data sources</h2><p>Play-by-play, charting and schedules come from nflverse (open data). Betting lines and injury news come from public sources and are updated on a schedule, so they can lag the market. <a href="#sources">See every source</a>.</p>
 <h2>Changes</h2><p>We may update the site and these terms.${WEB||FREE?' If memberships are ever added, we\'ll say so on the site first.':' If a change matters for paying members, we\'ll say so on the site before it takes effect.'}</p>`],
+ sources:['Data sources',`
+<p>Where the numbers come from. News, charts and photos also name their source where they appear.</p>
+<h2>Sports</h2><p>NFL play-by-play, snap counts and charting come from <a href="https://github.com/nflverse" target="_blank" rel="noopener">nflverse</a> and FTN. NBA box scores come from ESPN through <a href="https://sportsdataverse.org" target="_blank" rel="noopener">sportsdataverse</a>. Live scores, injuries and headlines come from ESPN.</p>
+<h2>Weather</h2><p>Forecasts come from the <a href="https://www.weather.gov" target="_blank" rel="noopener">National Weather Service</a> and <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>).</p>
+<h2>Music, culture and markets</h2><p>Charts come from the iTunes Store, page views from <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>, TV listings from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>) and market odds from <a href="https://polymarket.com" target="_blank" rel="noopener">Polymarket</a>.</p>
+<h2>Player photos</h2><p>Photos come from <a href="https://commons.wikimedia.org" target="_blank" rel="noopener">Wikimedia Commons</a>, with the photographer and licence credited under each one.</p>
+<h2>Not affiliated</h2><p>Stat Jawn is not affiliated with any league, team, chart, network, FanDuel, DraftKings, Polymarket or any other company named here.</p>`],
  privacy:['Privacy',`
 <p>Short version: we keep as little about you as we can, and we never sell it.</p>
 <h2>What stays on your device</h2><p>Your watchlist, settings (season, site, theme, Jawnball colors and difficulty) and which news you've already seen are saved in your browser only. Clearing your browser data removes them.</p>
@@ -2546,7 +2554,7 @@ async function home(){
 
 /* ---------------- shell, routing, search ---------------- */
 function shell(full){$('#shell').classList.toggle('full',full)}
-const NEUTRAL=new Set(['home','sports','pricing','terms','privacy','overview']);
+const NEUTRAL=new Set(['home','sports','pricing','terms','privacy','sources','overview']);
 function setSport(h){const cur=k=>document.querySelectorAll('.tsport [data-sp]').forEach(a=>a.setAttribute('aria-current',a.dataset.sp===k?'true':'false'));
   if(window.SJHub&&h!=='sports'&&SJHub.isHub(h)){document.documentElement.dataset.sport='hub';cur(h===''||h==='home'?'hub':h.startsWith('record')||h==='potd'||h==='race'?'sports':h);return}
   if(window.SJLeagues&&SJLeagues.isLg(h)){const k=SJLeagues.key(h);const sp=k==='nfl'||k==='nba'?k:'lg';if(sp!=='lg')store.set('sport',sp);document.documentElement.dataset.sport=sp;cur(['epl','ucl','mls'].includes(k)?'soccer':k);return}
@@ -2573,7 +2581,7 @@ async function route(){
   else if(h.startsWith('p-'))playerPage(h.slice(2));
   else if(h.startsWith('team-'))teamPage(h.slice(5));
   else if(h==='all-stats')allStats();else if(h==='matchups')await matchupsPage();else if(h==='targets')targetsPage();else if(h==='research'||h.startsWith('research-'))await researchPage(h.slice(9));
-  else if(h==='terms'||h==='privacy')legalPage(h);else if(h==='game')await gamePage();else if(h==='gamesims')await gameSimsPage();else if(h==='weather')await weatherPage();else if(h==='picks'||h.startsWith('picks-'))await picksPage(h.slice(6));else if(h==='trends')trendsPage();else if(h==='teams')teamsPage();else if(h==='pricing')pricingPage();else if(h==='overview')overview();else home();
+  else if(h==='terms'||h==='privacy'||h==='sources')legalPage(h);else if(h==='game')await gamePage();else if(h==='gamesims')await gameSimsPage();else if(h==='weather')await weatherPage();else if(h==='picks'||h.startsWith('picks-'))await picksPage(h.slice(6));else if(h==='trends')trendsPage();else if(h==='teams')teamsPage();else if(h==='pricing')pricingPage();else if(h==='overview')overview();else home();
   if(window.SJLeagues?.note)SJLeagues.note(S,h,$('#main'));
   window.scrollTo(0,0);
 }
@@ -2585,7 +2593,7 @@ window.addEventListener('hashchange',route);
 function navKey(h){if(h==='mood'||h==='nba-mood'||h==='bonuses')return h;if(h.startsWith('lg-nfl')||h.startsWith('lg-nba'))return h.startsWith('lg-nfl')?'nfl-inj':'nba-inj';if(h.startsWith('lg-'))return 'lg';if(['music','culture','markets','sports'].includes(h))return h;if(h.startsWith('record')||h==='potd'||h==='race')return 'sports';if(h===''||h==='home')return 'home';if(h==='nba'||h.startsWith('nba-'))return h.startsWith('nba-picks')?'nba-picks':h.startsWith('nba-p-')?'nba-players':h;if(h==='week'||h.startsWith('week-'))return 'week';if(h==='all-stats'||(h.startsWith('stat-')&&!h.startsWith('stat-fpa')))return 'stats';if(h==='matchups')return 'matchups';if(h==='targets')return 'targets';if(h.startsWith('research'))return 'research';
   if(h==='teams'||h.startsWith('team-'))return 'teams';if(h.startsWith('stat-fpa'))return 'fantasy';if(h==='trends')return 'trends';if(h==='game')return 'game';if(h==='gamesims')return 'gamesims';if(h.startsWith('picks'))return 'picks';if(h==='weather')return 'weather';if(h.startsWith('p-'))return 'stats';return 'home'}
 function updBN(){const k=navKey((location.hash||'#home').slice(1));const inMore=['teams','fantasy','trends','home','research','game','gamesims','picks','weather','nba-teams','nba-sims','mood','nba-mood','bonuses'].includes(k);
-  document.querySelectorAll('#bnav [data-b]').forEach(a=>a.classList.toggle('on',a.dataset.b===k||(a.dataset.b==='more'&&inMore)));
+  document.querySelectorAll('#bnav [data-b]').forEach(a=>{const on=a.dataset.b===k||(a.dataset.b==='more'&&inMore);a.classList.toggle('on',on);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   document.querySelectorAll('#bsheet [data-b2]').forEach(a=>a.classList.toggle('on',a.dataset.b2===k));
   $('#bsheet').hidden=true;$('#bmore').setAttribute('aria-expanded','false')}
 $('#bmore').addEventListener('click',e=>{e.stopPropagation();const sh=$('#bsheet');sh.hidden=!sh.hidden;$('#bmore').setAttribute('aria-expanded',String(!sh.hidden))});
@@ -2930,8 +2938,8 @@ if(pick)put(pick);new MutationObserver(()=>{if(pick)put(pick)}).observe(R,{attri
 <script>if(window.SJ_WEB)document.querySelectorAll('a[href="#pricing"],[data-n=pricing],[data-r=pricing]').forEach(a=>a.remove())</script>
 <script src="pics.js?v=5"></script>
 <script>window.SJCf=(()=>{const N=['','Low','Medium','High'],b='<span class="jc-b" aria-hidden="true"><i></i><i></i><i></i></span>';return {win:w=>w>=.7?3:w>=.6?2:1,td:p=>p>=.5?3:p>=.4?2:1,chip:(l,s)=>`<span class="jc jc${l}">${b}${s?`<span class="sr">${N[l]} confidence</span>`:N[l]+' confidence'}</span>`,big:l=>`<span class="jc jc-g jc${l}">${b}${N[l]} confidence</span>`}})()</script>
-<script src="hub.js?v=27"></script>
-<script src="leagues.js?v=11"></script>
+<script src="hub.js?v=28"></script>
+<script src="leagues.js?v=12"></script>
 <script>if(window.SJ_WEB){const t=document.createElement('script');t.src='live.js?v=4';t.defer=true;document.head.appendChild(t)}</script>
 <noscript><p>Stat Jawn has free NFL and NBA stats, game simulations, betting trends and pick checks, plus live scores, music charts, culture and prediction market odds. Turn on JavaScript to use it.</p></noscript>
 <script>{const D=document.title,M=document.getElementById('main');let t;const set=()=>{const r=(location.hash||'#home').slice(1).split('?')[0],x=M&&M.querySelector('h1')?.textContent.replace(/[\u2606\u2605]/g,'').replace(/\s+/g,' ').trim();const n=r==='home'||r==='sports'||!x?D:x.slice(0,60)+' | Stat Jawn';if(document.title!==n)document.title=n};if(M)new MutationObserver(()=>{clearTimeout(t);t=setTimeout(set,150)}).observe(M,{childList:true,subtree:true})}</script>

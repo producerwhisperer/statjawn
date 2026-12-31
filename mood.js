@@ -49,6 +49,6 @@ async function render(M,lg,C){await SJPic.load();if(lg==='bonus'){css1();return 
    ${rest.length?`<section class="md-g nofold"><h2><span>Not playing today</span></h2>${rest.sort(byMood).map(p=>person(p,esc,false,injOf(p),0,0,lg)).join('')}</section>`:''}
    ${quiet.length&&body?`<p class="md-x">Nothing yet for ${quiet.map(g=>esc(g.a)+' at '+esc(g.h)).join(', ')}.</p>`:''}
    <p class="note">${nba?'Revenge games: a player facing a team he played at least 41 games for. Since 2011-12 they have scored about half a FanDuel point more than expected in them, so it is a small edge.':'Revenge games: a player facing a former team. Since 2014 they have shown no reliable scoring bump.'} Birthdays have shown none either, in the NFL or the NBA. They’re here for fun and close calls.</p>
-   <p class="note">Mood covers what players say about football and basketball: role, confidence, team. It’s our read of public words, not a fact about how anyone feels, and we leave private life out of it. Hurt or doubtful players show their status instead. It never changes a projection, and research on mood and performance is mixed, so use it to break a tie.</p>`}
+   <p class="note">Mood covers what players say about football and basketball: role, confidence, team. It’s our read of public words, not a fact about how anyone feels, and we leave private life out of it. Hurt or doubtful players show their status instead. It never changes a projection.</p>`}
 window.SJMood={render};
 })();

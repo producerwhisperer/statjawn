@@ -246,8 +246,8 @@ function board(){const n=N();if(!n)return '';const G=n.slate.games,P=n.players.f
   return G.length?`<div class="board"><div class="bh"><b>NBA tonight</b><span>${esc(dayName(n.slate.date).replace(/^\w+, /,''))} · ${G.length} games</span></div>
    ${big?row('#nba','Top total',`${esc(big.away)} @ ${esc(big.home)}`,`${esc(tip(big.tip))} ET`,big.total.toFixed(1),'projected'):''}
    ${close?row('#nba','Closest game',`${esc(close.away)} @ ${esc(close.home)}`,`Stat Jawn line ${Math.abs(close.line).toFixed(1)}`,Math.abs(close.line).toFixed(1),'points'):''}
-   ${top?row('#nba','Top FanDuel play',esc(top.name),`${esc(top.team)} vs ${esc(top.proj.opp)} · ${f1(top.proj.min)} min`,f1(top.proj.fd),'FD pts'):''}
-   ${dv?row('#nba-dvp','Softest matchup',esc(dv.name),`${esc(dv.proj.opp)} allow +${Math.round((dv.proj.mx-1)*100)}% to ${posName[dv.pos].toLowerCase()}s`,f1(dv.proj.fd),'FD pts'):''}</div>`:''}
+   ${top?row('#nba','Top projection',esc(top.name),`${esc(top.team)} vs ${esc(top.proj.opp)} · ${f1(top.proj.min)} min`,f1(top.proj.fd)+' / '+f1(top.proj.dk),'FD / DK pts'):''}
+   ${dv?row('#nba-dvp','Softest matchup',esc(dv.name),`${esc(dv.proj.opp)} allow +${Math.round((dv.proj.mx-1)*100)}% to ${posName[dv.pos].toLowerCase()}s`,f1(dv.proj.fd)+' / '+f1(dv.proj.dk),'FD / DK pts'):''}</div>`:''}
 
 async function page(M,h,ctx){bind(ctx);if(window.SJNGame&&h!=='nba-sims')SJNGame.stop();
   if(h==='nba-sims'){try{await loadSims()}catch(e){M.innerHTML='<p>The NBA sims didn’t load. That’s on us. Reload the page, or check back after the next update.</p>';return}if(location.hash.slice(1)!==h)return;simsPage(M)}

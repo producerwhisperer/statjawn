@@ -28,7 +28,7 @@ const itunes=(kind,n,genre)=>J(`${IT}${kind}/limit=${n}${genre?'/genre='+genre:'
   genre:e.category?.attributes?.label||'',date:e['im:releaseDate']?.label||'',url:[].concat(e.link||[])[0]?.attributes?.href||e.id?.label||'',
   id:e.id?.attributes?.['im:id']||(e['im:name']?.label+'|'+e['im:artist']?.label)})));
 const WIKI_SKIP=/^(Main_Page|Special:|Wikipedia:|File:|Portal:|Help:|Template:|Category:|Talk:|User:|Draft:|MediaWiki:|Module:)/;
-const WIKI_BOT=/^(XXX|Xxx|XHamster|Pornhub|Xvideos|XVideos|OnlyFans|Cleopatra|Bible)/;
+const WIKI_BOT=/^(X|Xxx|XHamster|Pornhub|Xvideos|XVideos|OnlyFans|Cleopatra|Bible)/;
 async function wiki(){
   const day=async k=>{const d=new Date(Date.now()-k*864e5),y=d.getUTCFullYear(),m=String(d.getUTCMonth()+1).padStart(2,'0'),dd=String(d.getUTCDate()).padStart(2,'0');
     const j=await J(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/${y}/${m}/${dd}`,36e5);return {d,a:j.items[0].articles}};
@@ -453,7 +453,7 @@ async function recordNBA(M){
 /* ---------- pick of the day: one a day, chosen and locked by nba_build.py ("potd" in nba.json), graded the next morning ---------- */
 let pdOff=null;
 const CF=window.SJCf,pdDay=(d,o={weekday:'long',month:'long',day:'numeric'})=>new Date(d+'T12:00').toLocaleDateString('en-US',o);
-const pdSay=x=>{if(x.sp==='nba')return '';if(x.k==='total')return `${Math.ceil(x.ln)-1} or fewer total points wins it.`;const l=x.ln,n=esc(x.nm);return l>0?`Wins if the ${n} win, or lose by ${Math.ceil(l)-1||'less than 1'}${Math.ceil(l)-1>1?' or less':''}.`:l<0?`Wins if the ${n} win by ${Math.floor(-l)+1} or more.`:`Wins if the ${n} win.`};
+const pdSay=x=>{if(x.sp==='nba')return `This is a pick to win the game, not to cover the spread.`;if(x.k==='total')return `${Math.ceil(x.ln)-1} or fewer total points wins it.`;const l=x.ln,n=esc(x.nm);return l>0?`Wins if the ${n} win, or lose by ${Math.ceil(l)-1||'less than 1'}${Math.ceil(l)-1>1?' or less':''}.`:l<0?`Wins if the ${n} win by ${Math.floor(-l)+1} or more.`:`Wins if the ${n} win.`};
 const pdL=x=>x.sp==='nba'?CF.win(x.w):x.l;
 const pdProof=x=>x.sp==='nba'?'Picks chosen this way won 72% of the time in our replay of 613 nights, 2022 to 2026.':{3:'Bets with this rating won 58% in our replay, 69 to 50.',2:x.k==='total'?'Unders in this much wind have won 57% since 1999.':'Bets with this rating won 56% in our replay, 248 to 197.'}[x.l]||'';
 const pdRec=P=>{const D=P?.done||[],n=k=>D.filter(x=>x.r===k).length;return {W:n('w'),L:n('l'),T:n('t'),D}};
@@ -462,16 +462,16 @@ function potdHTML(N,ns,o={}){
   const last=[...(P.wait||[]),...R.D].sort((a,b)=>a.d<b.d?1:-1)[0];
   if(!x||x.off)return `<section class="pd pd-0"><div class="pd-b"><p class="pd-k">Pick of the day</p><h2>${x?.off?`Taken down before the game: ${esc(x.pick)}`:'No pick today'}</h2><p class="pn-s">${x?.off?'News before the game changed our number.':'Nothing on today’s schedule clears our bar.'} ${rec} <a href="#potd">See every pick</a></p></div></section>`;
   const c=SJPic.cols(x.sp,x.t||x.id.split('@')[1]),now=Date.parse(x.tip+':00-05:00')<=Date.now(),[a,h]=x.id.split('@'),l=pdL(x);
-  const sm=x.sp==='nba'&&ns?.date===x.d?ns.games.find(g=>g.id===x.id)?.sum:null,w=x.sp==='nba'?(sm?(x.t===h?sm.home.win:sm.away.win):x.w):null;
+  const w=x.sp==='nba'?x.cw??x.w:null;
   const man=x.sp==='nba'?(N.players||[]).filter(p=>p.team===x.t&&p.proj&&!/^(out|doubtful)/i.test(p.inj||'')).sort((p,q)=>q.proj.fd-p.proj.fd).slice(0,1).map(p=>({e:p.id,n:p.name,j:SJPic.byId('nba',p.id,x.t,90),s:`${p.pts.toFixed(1)} points, ${p.reb.toFixed(1)} rebounds, ${p.ast.toFixed(1)} assists a game<br>Projected: <span class="nw1">FanDuel ${p.proj.fd.toFixed(1)},</span> <span class="nw1">DraftKings ${p.proj.dk.toFixed(1)}</span>`}))[0]
     :(()=>{const g=(C.S.week?.games||[]).find(g=>g.id===x.id),q=g&&(x.t===g.away?g.away_qb:g.home_qb);return q?{e:SJPic.nid(q,x.t||g.home),n:q,j:SJPic.byName(q,x.t||g.home,90),s:'Quarterback'}:null})();
   const al=!now&&C.alerts?C.alerts(x.sp,x.id):[],H=o.h1?'h2':'h2';
   return `<section class="pd" data-lg="${x.sp}" data-d="${x.d}" data-a="${esc(a)}" data-h="${esc(h)}" aria-label="Pick of the day">
-   <div class="pd-a" style="background:${c.bg};color:${c.ink};--tr:${c.trim}"><span class="pd-w" aria-hidden="true">${esc(x.t||h)}</span><p class="pd-k">${x.d===day?'Pick of the day':'Our last pick of the day'}</p><${H}>${esc(x.pick)}</${H}><p class="pd-g">${x.sp==='nba'?'':`${tnm('nfl',a)} at ${tnm('nfl',h)}. `}${pdDay(x.d)}, ${t12(x.tip.slice(11,16))} ${+x.tip.slice(11,13)>11?'PM':'AM'} ET</p>${x.sp==='nba'?'':`<p class="pd-g">${pdSay(x)}</p>`}
+   <div class="pd-a" style="background:${c.bg};color:${c.ink};--tr:${c.trim}"><span class="pd-w" aria-hidden="true">${esc(x.t||h)}</span><p class="pd-k">${x.d===day?'Pick of the day':'Our last pick of the day'}</p><${H}>${esc(x.pick)}</${H}><p class="pd-g">${x.sp==='nba'?'':`${tnm('nfl',a)} at ${tnm('nfl',h)}. `}${pdDay(x.d)}, ${t12(x.tip.slice(11,16))} ${+x.tip.slice(11,13)>11?'PM':'AM'} ET</p><p class="pd-g">${pdSay(x)}</p>
     ${man?`<figure class="ev-f pd-f" data-ph="${x.sp}|${esc(man.e||'')}"><div class="ev-j">${man.j}</div><figcaption><b>${esc(man.n)}</b><span>${man.s}</span><small></small></figcaption></figure>`:''}</div>
    <div class="pd-b"><div class="pd-c">${CF.big(l)}${w!=null?`<p><b>${pct(w)}</b> chance to win</p>`:''}</div><p class="pd-lv" hidden></p>
     ${al.length?`<p class="pd-x"><b>${al.map(n=>{const t=x.sp==='nba'&&(N.players||[]).find(p=>p.name===n)?.team;return esc(n)+(t?` (${tnm('nba',t)})`:'')}).join(', ')} ${al.length>1?'are':'is'} out.</b> That news came after we posted this.</p>`:''}
-    <ul class="pd-y">${x.why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.risk?`<p class="pd-r"><b>Watch:</b> ${esc(x.risk)}</p>`:''}
+    <ul class="pd-y">${x.why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.risk?`<p class="pd-r"><b>Watch:</b> ${esc(x.risk)}</p>`:''}${x.up?`<p class="pd-r"><b>Update:</b> by ${esc(x.up.at)} our score had moved to ${esc(x.up.s)}. The pick stayed the same.</p>`:''}
     <p class="pn-s pd-p">${pdProof(x)} ${rec} ${x.was?`Changed at ${esc(x.at)} from ${esc(x.was)}, after news. `:''}${o.full?'':'<a href="#potd">Every pick, and how we choose</a>'}</p></div></section>`}
 function potdOn(M){const e=M.querySelector('.pd[data-lg]');if(!e)return;
   e.querySelectorAll('[data-ph]').forEach(f=>{const[sp,id]=f.dataset.ph.split('|');if(!id)return;SJPic.find(sp,id).then(v=>{if(!v||!f.isConnected)return;const i=new Image();i.alt='';i.onload=()=>{if(!f.isConnected)return;f.querySelector('.ev-j').replaceChildren(i);f.classList.add('ph');f.querySelector('small').innerHTML=SJPic.cap(v)};i.src=v.u}).catch(()=>0)});
@@ -491,7 +491,7 @@ async function potd(M){
   M.innerHTML=page('sports',H1,P0,R.W+R.L?`<div class="rcd-h"><div><b>${R.W}</b><span>right</span></div><div><b>${R.L}</b><span>wrong</span></div>${R.T?`<div><b>${R.T}</b><span>tied</span></div>`:''}</div><div class="rcd-b" role="img" aria-label="${R.W} right, ${R.L} wrong"><i style="flex:${R.W}"></i><i class="l" style="flex:${R.L}"></i></div>`:`<div class="rcd-h"><div><b>Day 1</b><span>Our record starts with this one.</span></div></div>`,
    `${recSw('potd')}${potdHTML(N,ns,{full:1})}
    ${L.length?sx('sports','Every pick so far','','',`<div class="pn"><ul class="rcd-u">${L.map(row).join('')}</ul></div>`):''}
-   ${sx('sports','How we choose it','','',`<ul class="rcd-n"><li>On NFL game days, it’s our top bet with the best rating, if we have one rated medium or high.</li><li>On other days, it’s the NBA winner we’re most sure about. We skip favorites of 10 points or more, because anyone can pick those.</li><li>It goes up around 7:30 AM ET and stays up. We only change it if news before the game moves our number a lot, like a star being ruled out.</li><li>We check the final score the next morning. Right or wrong, it stays on this page.</li></ul>`)}
+   ${sx('sports','How we choose it','','',`<ul class="rcd-n"><li>On NFL game days, it’s our top bet with the best rating, if we have one rated medium or high.</li><li>On other days, it’s the NBA winner we’re most sure about. We skip favorites of 10 points or more, because anyone can pick those.</li><li>It goes up around 7:30 AM ET and locks right then: the pick, our score, the chance and the reasons. If our score moves before the game, we say so on a separate line. We only change the pick if news before the game moves our number a lot, like a star being ruled out.</li><li>We check the final score the next morning. Right or wrong, it stays on this page.</li></ul>`)}
    ${sx('sports','What high, medium and low mean','','',`<div class="pn jc-t"><p class="pn-s">We replayed past seasons and checked how often each kind of pick was right.</p>
      <h3>NFL bets against the spread</h3><p class="pn-s">High has three things going for it: the team is at home, it should be a low-scoring game, and both regular quarterbacks are starting. Medium has two. The line across the bars is 52.4%, what it takes to break even.</p><ul class="rcd-x">${bar('2013 to 2026',3,69,50)}${bar('2013 to 2026',2,248,197)}${bar('2013 to 2026',1,240,237)}</ul>
      <h3>NBA winners</h3><p class="pn-s">High is a 70% chance or better. Medium is 60 to 69%.</p><ul class="rcd-x jc-w">${bar('2022 to 2026',3,1178,289)}${bar('2022 to 2026',2,989,458)}${bar('2022 to 2026',1,1002,857)}</ul>

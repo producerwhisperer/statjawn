@@ -478,6 +478,10 @@ function pdOdds(e){e.querySelectorAll('.pd-m li').forEach(li=>{const i=li.queryS
     b.onpointerdown=()=>{held=0;stop();const go=()=>{held++;step(d*(held>12?5:1));t=setTimeout(go,90)};t=setTimeout(go,420)};
     b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.oncontextmenu=x=>x.preventDefault();
     b.onclick=()=>{stop();if(held){held=0;return}step(d)}})})}
+/* Latest read on the pick, refreshed every run until tip-off. The posted pick, reasons and price check stay as posted. */
+const pdLatest=x=>{const L=x.lt,b=[`our score ${esc(L.s)}`];if(L.w!=null)b.push(`${pct(L.w)} to win`);
+  if(L.sp!=null)b.push(`line now ${esc(x.nm)} ${L.sp?pdAm(L.sp):'even'}${L.ml?` (${pdAm(L.ml)} to win)`:''}${L.cv!=null?`, ${pct(L.cv)} to cover`:''}`);
+  return `<p class="pd-r"><b>Latest, ${esc(L.at)}:</b> ${b.join(' · ')}. Still our pick.</p>`};
 function potdHTML(N,ns,o={}){
   const P=N?.potd,x=P?.now;if(!P)return '';const R=pdRec(P),day=etDate(),rec=R.W+R.L?`<b>${R.W} right, ${R.L} wrong</b>${R.T?`, ${R.T} tied`:''} so far.`:'';
   const last=[...(P.wait||[]),...R.D].sort((a,b)=>a.d<b.d?1:-1)[0];
@@ -492,7 +496,7 @@ function potdHTML(N,ns,o={}){
     ${man?`<figure class="ev-f pd-f" data-ph="${x.sp}|${esc(man.e||'')}"><div class="ev-j">${man.j}</div><figcaption><b>${esc(man.n)}</b><span>${man.s}</span><small></small></figcaption></figure>`:''}</div>
    <div class="pd-b"><div class="pd-c">${CF.big(l)}${w!=null?`<p><b>${pct(w)}</b> chance to win</p>`:''}</div><p class="pd-lv" hidden></p>
     ${al.length?`<p class="pd-x"><b>${al.map(n=>{const t=x.sp==='nba'&&(N.players||[]).find(p=>p.name===n)?.team;return esc(n)+(t?` (${tnm('nba',t)})`:'')}).join(', ')} ${al.length>1?'are':'is'} out.</b> That news came after we posted this.</p>`:''}
-    <ul class="pd-y">${x.why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.risk?`<p class="pd-r"><b>Watch:</b> ${esc(x.risk)}</p>`:''}${x.up?`<p class="pd-r"><b>Update:</b> by ${esc(x.up.at)} our score had moved to ${esc(x.up.s)}. The pick stayed the same.</p>`:''}
+    <ul class="pd-y">${x.why.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${x.risk?`<p class="pd-r"><b>Watch:</b> ${esc(x.risk)}</p>`:''}${x.sp==='nba'&&x.lt?pdLatest(x):x.up?`<p class="pd-r"><b>Update:</b> by ${esc(x.up.at)} our score had moved to ${esc(x.up.s)}. The pick stayed the same.</p>`:''}
     <p class="pn-s pd-p">${pdProof(x)} ${rec} ${x.was?`Changed at ${esc(x.at)} from ${esc(x.was)}, after news. `:''}${o.full?'':'<a href="#potd">Every pick, and how we choose</a>'}</p></div>${x.sp==='nba'?pdPrice(x,w):''}</section>`}
 function potdOn(M){const e=M.querySelector('.pd[data-lg]');if(!e)return;pdOdds(e);
   e.querySelectorAll('[data-ph]').forEach(f=>{const[sp,id]=f.dataset.ph.split('|');if(!id)return;SJPic.find(sp,id).then(v=>{if(!v||!f.isConnected)return;const i=new Image();i.alt='';i.onload=()=>{if(!f.isConnected)return;f.querySelector('.ev-j').replaceChildren(i);f.classList.add('ph');f.querySelector('small').innerHTML=SJPic.cap(v)};i.src=v.u}).catch(()=>0)});
